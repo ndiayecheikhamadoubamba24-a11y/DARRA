@@ -109,7 +109,7 @@ export function buildDemoDb() {
     { id: 4, name: 'Astou Cissé', role_title: 'Responsable des femmes', bio: null, photo_url: null, position: 4, visible: true },
   ]
 
-  const out: DemoDb = { users, members, contributions, posts, albums, videos, messages, settings, audit, team, reminders: [], version: 2 }
+  const out: DemoDb = { users, members, contributions, posts, albums, videos, messages, settings, audit, team, reminders: [], version: 3 }
   return out
 }
 

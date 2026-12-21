@@ -1,16 +1,22 @@
+import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import Lightbox from '../../components/Lightbox'
+import VideoCard from '../../components/VideoCard'
 import { Spinner } from '../../components/ui'
 import { fmtDate, fmtTime } from '../../lib/format'
-import type { Post } from '../../lib/types'
+import type { Photo, Post } from '../../lib/types'
 import { useApi, useDocumentTitle } from '../../lib/useApi'
 import NotFound from './NotFound'
 
 export default function PostPage() {
   const { slug } = useParams()
   const { data: post, loading, error } = useApi<Post>(`/public/posts/${slug}`)
+  const [open, setOpen] = useState<number | null>(null)
   useDocumentTitle(post?.title ?? '')
   if (loading) return <Spinner />
   if (error || !post) return <NotFound />
+  const photos: Photo[] = (post.photos ?? []).map((p) => ({ ...p, album_id: 0, position: 0 }))
+  const videos = post.videos ?? []
 
   return (
     <>
@@ -30,10 +36,31 @@ export default function PostPage() {
             {post.cover_url && <img src={post.cover_url} alt="" style={{ borderRadius: 12, marginBottom: 24, width: '100%' }} />}
             {post.excerpt && <p className="lead">{post.excerpt}</p>}
             {post.body?.split(/\n{2,}/).map((para, i) => <p key={i} className="pre">{para}</p>)}
-            <Link to="/activites" className="btn btn-ghost" style={{ marginTop: 16 }}>← Toutes les activités</Link>
           </article>
+          {photos.length > 0 && (
+            <div className="post-media">
+              <h2>Photos</h2>
+              <div className="gallery">
+                {photos.map((p, i) => (
+                  <button key={p.id} onClick={() => setOpen(i)} aria-label={p.caption || `Photo ${i + 1}`}>
+                    <img src={p.url} alt={p.caption ?? ''} loading="lazy" />
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+          {videos.length > 0 && (
+            <div className="post-media">
+              <h2>{videos.length > 1 ? 'Vidéos' : 'Vidéo'}</h2>
+              <div className="grid-2">{videos.map((v) => <VideoCard key={v.id} video={v} />)}</div>
+            </div>
+          )}
+          <div className="post-media">
+            <Link to={post.type === 'activite' ? '/activites' : '/'} className="btn btn-ghost">← {post.type === 'activite' ? 'Toutes les activités' : "Retour à l'accueil"}</Link>
+          </div>
         </div>
       </section>
+      {open !== null && <Lightbox photos={photos} index={open} onChange={setOpen} onClose={() => setOpen(null)} />}
     </>
   )
 }

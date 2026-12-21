@@ -11,7 +11,7 @@ export default function DemoBanner() {
   return (
     <div className="demo-banner" role="note">
       <strong>Version de démonstration</strong>
-      <span>Données fictives · rien n'est réellement enregistré ni envoyé.</span>
+      <span>Données fictives · vos essais restent dans ce navigateur, rien n'est envoyé.</span>
       {!pathname.startsWith('/admin') ? (
         <Link to="/admin/connexion">Essayer l'espace des responsables →</Link>
       ) : (

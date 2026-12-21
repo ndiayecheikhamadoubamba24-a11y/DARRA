@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Video extends Model
 {
-    protected $fillable = ['title', 'description', 'youtube_id', 'file_path', 'published_at'];
+    protected $fillable = ['post_id', 'title', 'description', 'youtube_id', 'file_path', 'published_at'];
 
     protected $appends = ['file_url'];
 

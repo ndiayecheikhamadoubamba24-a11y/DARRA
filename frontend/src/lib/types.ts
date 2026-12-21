@@ -71,6 +71,14 @@ export interface Post {
   cover_url: string | null
   published_at: string | null
   author?: { id: number; name: string } | null
+  photos?: PostPhoto[]
+  videos?: Video[]
+}
+
+export interface PostPhoto {
+  id: number
+  url: string
+  caption: string | null
 }
 
 export interface Photo {
@@ -95,6 +103,7 @@ export interface Album {
 
 export interface Video {
   id: number
+  post_id?: number | null
   title: string
   description: string | null
   youtube_id: string | null

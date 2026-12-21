@@ -5,6 +5,7 @@
 Plateforme web du Daara Touba Tenerife (Îles Canaries, Espagne), conforme au cahier des charges v1.0 (décembre 2026).
 
 - **Site vitrine public** : Accueil, Qui sommes-nous (histoire, valeurs et présentation du bureau), Activités, Photos, Vidéos, Contact. Pensé d'abord pour le téléphone, aux couleurs du Sénégal.
+- **Publications avec photos et vidéos** : chaque actualité ou activité peut avoir une image de couverture, une galerie de photos et des vidéos de la vidéothèque.
 - **Images envoyées depuis l'administration** : logo, grande image de l'accueil, image de « Qui sommes-nous », photos du bureau, albums photos et images des publications. Sans image, le site garde son style vert et or.
 - **Montants en francs CFA** (sans centimes), devise modifiable dans les Paramètres.
 - **Espace des responsables** (protégé) : membres, cotisations, publications, comptes et paramètres.
@@ -124,7 +125,7 @@ Les conversations initiées par l'entreprise sont facturées par Meta selon le p
 
 Une démo complète tourne **sans serveur**, entièrement dans le navigateur, avec des données fictives
 (14 membres, paiements, actualités, albums). Les visiteurs entrent dans l'espace des responsables en un clic
-(responsable, trésorier ou éditeur). Rien n'est enregistré ni envoyé : tout disparaît à la fermeture de l'onglet.
+(responsable, trésorier ou éditeur). Rien n'est envoyé à un serveur : les essais restent dans le navigateur du visiteur jusqu'à « Réinitialiser la démo ».
 
 ```bash
 cd frontend
@@ -136,7 +137,7 @@ le dossier `dist-demo` sur la page « Netlify Drop ». Le fichier `frontend/netl
 automatique depuis GitHub (dossier de base : `frontend`).
 
 Différences avec la vraie plateforme : le reçu s'ouvre en page HTML (au lieu d'un PDF), l'export est un fichier CSV
-(au lieu d'Excel), et les rappels WhatsApp ne ciblent aucun numéro.
+(au lieu d'Excel), les rappels WhatsApp ne ciblent aucun numéro, et les vidéos s'ajoutent par lien YouTube (pas d'envoi de fichier vidéo).
 
 ## Mise en production
 

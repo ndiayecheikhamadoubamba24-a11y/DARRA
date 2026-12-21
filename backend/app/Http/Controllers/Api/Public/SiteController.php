@@ -60,7 +60,9 @@ class SiteController extends Controller
 
     public function post(string $slug)
     {
-        return Post::published()->where('slug', $slug)->firstOrFail();
+        return Post::published()->where('slug', $slug)
+            ->with(['photos', 'videos' => fn ($q) => $q->published()])
+            ->firstOrFail();
     }
 
     public function albums()

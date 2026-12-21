@@ -1,6 +1,7 @@
 /*
  * Faux serveur de la version de démonstration : il imite l'API Laravel dans le navigateur.
- * Les modifications restent dans l'onglet (sessionStorage) et disparaissent à sa fermeture.
+ * Les modifications restent dans ce navigateur (localStorage), partagées entre les onglets,
+ * jusqu'à « Réinitialiser la démo ». Rien n'est envoyé à un serveur.
  */
 import { ApiError } from '../api'
 import { fmtMoney } from '../format'
@@ -14,17 +15,30 @@ let db: DemoDb = load()
 
 function load(): DemoDb {
   try {
-    const raw = sessionStorage.getItem(KEY)
+    const raw = localStorage.getItem(KEY)
     if (raw) {
       const saved = JSON.parse(raw)
-      if (saved.version === 2) return saved
+      if (saved.version === 3) return saved
     }
   } catch { /* données corrompues : on repart de zéro */ }
   return buildDemoDb()
 }
+let storageFull = false
 const save = () => {
-  try { sessionStorage.setItem(KEY, JSON.stringify(db)) } catch { /* quota : tant pis, la démo continue en mémoire */ }
+  try {
+    localStorage.setItem(KEY, JSON.stringify(db))
+    storageFull = false
+  } catch {
+    // Mémoire du navigateur pleine : la démo continue, mais les derniers ajouts ne survivront pas à un rechargement.
+    storageFull = true
+  }
 }
+// Les autres onglets voient tout de suite les changements.
+window.addEventListener('storage', (e) => {
+  if (e.key === KEY && e.newValue) {
+    try { db = JSON.parse(e.newValue) } catch { /* ignoré */ }
+  }
+})
 export const resetDemo = () => { db = buildDemoDb(); save() }
 
 const nowIso = () => new Date().toISOString()
@@ -73,7 +87,33 @@ function readBody(body: unknown): Body {
   }
   return (body as Body) ?? {}
 }
-const fileUrl = (f: unknown) => (f instanceof File ? URL.createObjectURL(f) : null)
+/** Images converties (réduites et compressées) pour être gardées avec les données de la démo. */
+const converted = new Map<File, string>()
+const fileUrl = (f: unknown) => (f instanceof File ? converted.get(f) ?? URL.createObjectURL(f) : null)
+
+async function shrink(file: File, max = 1400): Promise<string> {
+  const bitmap = await createImageBitmap(file)
+  const scale = Math.min(1, max / Math.max(bitmap.width, bitmap.height))
+  const canvas = document.createElement('canvas')
+  canvas.width = Math.round(bitmap.width * scale)
+  canvas.height = Math.round(bitmap.height * scale)
+  canvas.getContext('2d')!.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
+  bitmap.close()
+  // WebP garde la transparence (logo) et reste léger.
+  return canvas.toDataURL('image/webp', 0.8)
+}
+
+async function convertFiles(b: Body) {
+  const files = Object.values(b).flatMap((v) => (Array.isArray(v) ? v : [v])).filter((v): v is File => v instanceof File)
+  for (const f of files) {
+    if (f.type.startsWith('video/')) {
+      invalid('file', "Dans la démonstration, ajoutez les vidéos par un lien YouTube. L'envoi de fichiers vidéo fonctionne dans la vraie plateforme.")
+    }
+    if (f.type.startsWith('image/') && !converted.has(f)) {
+      try { converted.set(f, await shrink(f)) } catch { /* format non lu par le navigateur : lien temporaire */ }
+    }
+  }
+}
 const str = (v: unknown) => (v === undefined || v === null ? null : String(v).trim() || null)
 const bool = (v: unknown) => v === true || v === '1' || v === 1 || v === 'true'
 
@@ -167,9 +207,15 @@ export async function handle(method: string, rawPath: string, rawBody?: unknown)
   const q = url.searchParams
   const parts = url.pathname.split('/').filter(Boolean)
   const b = readBody(rawBody)
+  await convertFiles(b)
   const id = Number(parts[2])
   const result = route(method, parts, q, b, id)
-  if (method !== 'GET') save()
+  if (method !== 'GET') {
+    save()
+    if (storageFull) {
+      fail(507, 'La mémoire de la démonstration est pleine : ce dernier ajout disparaîtra au rechargement. Utilisez « Réinitialiser la démo » ou des images plus légères.')
+    }
+  }
   return result
 }
 
@@ -192,7 +238,10 @@ function route(method: string, p: string[], q: URLSearchParams, b: Body, id: num
       albums: albums.slice(0, 4),
       videos: db.videos.filter(published).slice(0, 2),
     }
-    if (res === 'posts' && p[2]) return posts.find((x) => x.slug === p[2]) ?? fail(404, 'Page introuvable.')
+    if (res === 'posts' && p[2]) {
+      const post = posts.find((x) => x.slug === p[2]) ?? fail(404, 'Page introuvable.')
+      return { ...post, photos: post.photos ?? [], videos: db.videos.filter((v) => v.post_id === post.id && published(v)) }
+    }
     if (res === 'posts') {
       let list = posts
       if (q.get('type')) list = list.filter((x) => x.type === q.get('type'))
@@ -400,17 +449,34 @@ function route(method: string, p: string[], q: URLSearchParams, b: Body, id: num
       if (bool(b.remove_cover)) d.cover_url = null
       return d
     }
+    const syncMedia = (post: any) => {
+      const removed = (b.remove_photo_ids ?? []).map(Number)
+      post.photos = (post.photos ?? []).filter((x: any) => !removed.includes(x.id))
+      let pid = db.posts.flatMap((x: any) => x.photos ?? []).reduce((m: number, x: any) => Math.max(m, x.id), 0)
+      for (const f of (b.photos ?? []).filter((x: unknown) => x instanceof File)) post.photos.push({ id: ++pid, url: fileUrl(f)!, caption: null })
+      if (bool(b.video_ids_sent) || b.video_ids) {
+        const ids = (b.video_ids ?? []).map(Number)
+        for (const v of db.videos) {
+          if (ids.includes(v.id)) v.post_id = post.id
+          else if (v.post_id === post.id) v.post_id = null
+        }
+      }
+    }
+    const withMedia = (post: any) => ({ ...post, photos: post.photos ?? [], videos: db.videos.filter((v) => v.post_id === post.id) })
     if (!p[2] && method === 'POST') {
       const d = input()
       const post: any = { id: nextId(db.posts), slug: `${slugify(d.title)}-${Date.now() % 10000}`, excerpt: null, body: null, event_date: null, location: null, cover_url: null, published_at: null, ...d, type: d.type ?? 'actualite', author: { id: u.id, name: u.name } }
       db.posts.push(post as any)
+      syncMedia(post)
       audit('creation', 'Post', post.id, { titre: post.title })
-      return post
+      return withMedia(post)
     }
     const post = db.posts.find((x) => x.id === id) ?? fail(404, 'Publication introuvable.')
-    if (method === 'GET') return post
-    if (method === 'PUT') { Object.assign(post, input()); audit('modification', 'Post', post.id, { titre: post.title }); return post }
-    if (method === 'DELETE') { db.posts = db.posts.filter((x) => x.id !== id); audit('suppression', 'Post', id, { titre: post.title }); return undefined }
+    if (method === 'GET') return withMedia(post)
+    if (method === 'PUT') { Object.assign(post, input()); syncMedia(post); audit('modification', 'Post', post.id, { titre: post.title }); return withMedia(post) }
+    if (method === 'DELETE') {
+      for (const v of db.videos) if (v.post_id === id) v.post_id = null
+      db.posts = db.posts.filter((x) => x.id !== id); audit('suppression', 'Post', id, { titre: post.title }); return undefined }
   }
 
   // ===== Albums et photos =====

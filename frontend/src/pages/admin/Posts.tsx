@@ -4,7 +4,7 @@ import PostCard from '../../components/PostCard'
 import { Empty, ErrorBox, Field, fieldError, Pager, Spinner, useToast } from '../../components/ui'
 import { api } from '../../lib/api'
 import { fmtDateTime, fromLocalInput, toLocalInput } from '../../lib/format'
-import type { Paginated, Post } from '../../lib/types'
+import type { Paginated, Post, Video } from '../../lib/types'
 import { useApi, useDocumentTitle } from '../../lib/useApi'
 
 const pubState = (p: Post) =>
@@ -81,6 +81,10 @@ function PostForm({ post }: { post: Post | null }) {
   const [cover, setCover] = useState<File | null>(null)
   const [coverPreview, setCoverPreview] = useState<string | null>(post?.cover_url ?? null)
   const [removeCover, setRemoveCover] = useState(false)
+  const [newPhotos, setNewPhotos] = useState<File[]>([])
+  const [removedPhotoIds, setRemovedPhotoIds] = useState<number[]>([])
+  const [videoIds, setVideoIds] = useState<number[]>(post?.videos?.map((v) => v.id) ?? [])
+  const { data: library } = useApi<Video[]>('/admin/videos')
   const [preview, setPreview] = useState(false)
   const [error, setError] = useState<unknown>(null)
   const [busy, setBusy] = useState(false)
@@ -104,6 +108,10 @@ function PostForm({ post }: { post: Post | null }) {
     fd.append('published_at', publishedAt())
     if (cover) fd.append('cover', cover)
     if (removeCover) fd.append('remove_cover', '1')
+    newPhotos.forEach((f) => fd.append('photos[]', f))
+    removedPhotoIds.forEach((id) => fd.append('remove_photo_ids[]', String(id)))
+    fd.append('video_ids_sent', '1')
+    videoIds.forEach((id) => fd.append('video_ids[]', String(id)))
     try {
       if (post) await api.put(`/admin/posts/${post.id}`, fd)
       else await api.post('/admin/posts', fd)
@@ -128,6 +136,11 @@ function PostForm({ post }: { post: Post | null }) {
     type: form.type as Post['type'], title: form.title || 'Titre', excerpt: form.excerpt, body: form.body,
     event_date: form.type === 'activite' && form.event_date ? fromLocalInput(form.event_date) : null,
     location: form.type === 'activite' ? form.location : null, published_at: publishedAt() || new Date().toISOString(),
+    photos: [
+      ...(post?.photos ?? []).filter((p) => !removedPhotoIds.includes(p.id)),
+      ...newPhotos.map((f, i) => ({ id: -i - 1, url: URL.createObjectURL(f), caption: null })),
+    ],
+    videos: (library ?? []).filter((v) => videoIds.includes(v.id)),
   }
 
   return (
@@ -189,6 +202,40 @@ function PostForm({ post }: { post: Post | null }) {
               {post?.cover_url && !cover && <button type="button" className="btn btn-danger btn-sm" onClick={() => setRemoveCover(true)}>Retirer l'image</button>}
             </div>
           )}
+          <Field label="Photos de la publication" hint="plusieurs images possibles, affichées en galerie sous le texte" error={fieldError(error, 'photos')}>
+            <input className="input" type="file" accept="image/*" multiple onChange={(e) => {
+              const files = Array.from(e.target.files ?? [])
+              setNewPhotos((prev) => [...prev, ...files])
+              e.target.value = ''
+            }} />
+          </Field>
+          {(!!post?.photos?.length || newPhotos.length > 0) && (
+            <div className="thumbs">
+              {post?.photos?.filter((p) => !removedPhotoIds.includes(p.id)).map((p) => (
+                <div key={p.id} className="thumb-item">
+                  <img src={p.url} alt="" />
+                  <button type="button" aria-label="Retirer cette photo" onClick={() => setRemovedPhotoIds((ids) => [...ids, p.id])}>✕</button>
+                </div>
+              ))}
+              {newPhotos.map((f, i) => (
+                <div key={`${f.name}-${i}`} className="thumb-item new">
+                  <img src={URL.createObjectURL(f)} alt="" />
+                  <button type="button" aria-label="Retirer cette photo" onClick={() => setNewPhotos((list) => list.filter((_, j) => j !== i))}>✕</button>
+                </div>
+              ))}
+            </div>
+          )}
+          <fieldset className="card card-body" style={{ boxShadow: 'none' }}>
+            <legend style={{ fontWeight: 700, padding: '0 6px' }}>Vidéos de la publication</legend>
+            {!library?.length && <p className="muted small" style={{ margin: 0 }}>Aucune vidéo pour l'instant. Ajoutez-en dans la rubrique <Link to="/admin/videos">Vidéos</Link>, puis cochez-les ici.</p>}
+            {library?.map((v) => (
+              <label key={v.id} className="checkbox">
+                <input type="checkbox" checked={videoIds.includes(v.id)}
+                  onChange={(e) => setVideoIds((ids) => (e.target.checked ? [...ids, v.id] : ids.filter((x) => x !== v.id)))} />
+                {v.title}{!v.published_at && <span className="muted small"> (brouillon, invisible sur le site)</span>}
+              </label>
+            ))}
+          </fieldset>
           <fieldset className="card card-body" style={{ boxShadow: 'none' }}>
             <legend style={{ fontWeight: 700, padding: '0 6px' }}>Publication</legend>
             <label className="checkbox"><input type="radio" name="pm" checked={publishMode === 'now'} onChange={() => setPublishMode('now')} /> Publier maintenant</label>

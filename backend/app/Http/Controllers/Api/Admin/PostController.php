@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\Post;
+use App\Models\Video;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -24,7 +25,7 @@ class PostController extends Controller
 
     public function show(Post $post)
     {
-        return $post;
+        return $post->load('photos', 'videos');
     }
 
     public function store(Request $request)
@@ -34,9 +35,10 @@ class PostController extends Controller
         $data['author_id'] = $request->user()->id;
         $post = Post::create($data);
         $this->storeCover($request, $post);
+        $this->syncMedia($request, $post);
         AuditLog::record('creation', $post, ['titre' => $post->title]);
 
-        return response()->json($post, 201);
+        return response()->json($post->load('photos', 'videos'), 201);
     }
 
     public function update(Request $request, Post $post)
@@ -51,15 +53,19 @@ class PostController extends Controller
         }
         $post->update($data);
         $this->storeCover($request, $post);
+        $this->syncMedia($request, $post);
         AuditLog::record('modification', $post, ['titre' => $post->title]);
 
-        return $post;
+        return $post->load('photos', 'videos');
     }
 
     public function destroy(Post $post)
     {
         if ($post->cover_path) {
             Storage::disk('public')->delete($post->cover_path);
+        }
+        foreach ($post->photos as $photo) {
+            Storage::disk('public')->delete($photo->path);
         }
         AuditLog::record('suppression', $post, ['titre' => $post->title]);
         $post->delete();
@@ -79,8 +85,14 @@ class PostController extends Controller
             'location' => ['nullable', 'string', 'max:200'],
             'published_at' => ['nullable', 'date'],
             'cover' => ['nullable', 'image', 'max:6144'],
+            'photos' => ['sometimes', 'array', 'max:30'],
+            'photos.*' => ['image', 'max:8192'],
+            'remove_photo_ids' => ['sometimes', 'array'],
+            'remove_photo_ids.*' => ['integer'],
+            'video_ids' => ['sometimes', 'array'],
+            'video_ids.*' => ['integer', 'exists:videos,id'],
         ]);
-        unset($data['cover']);
+        unset($data['cover'], $data['photos'], $data['remove_photo_ids'], $data['video_ids']);
 
         return $data;
     }
@@ -92,6 +104,25 @@ class PostController extends Controller
                 Storage::disk('public')->delete($post->cover_path);
             }
             $post->update(['cover_path' => $request->file('cover')->store('posts', 'public')]);
+        }
+    }
+
+    /** Ajoute les nouvelles photos, retire celles demandées et rattache les vidéos choisies. */
+    private function syncMedia(Request $request, Post $post): void
+    {
+        foreach ($post->photos()->whereIn('id', (array) $request->input('remove_photo_ids', []))->get() as $photo) {
+            Storage::disk('public')->delete($photo->path);
+            $photo->delete();
+        }
+        $position = (int) $post->photos()->max('position');
+        foreach ((array) $request->file('photos', []) as $file) {
+            $post->photos()->create(['path' => $file->store('posts/'.$post->id, 'public'), 'position' => ++$position]);
+        }
+        // Le formulaire envoie toujours « video_ids_sent » : une liste vide détache toutes les vidéos.
+        if ($request->has('video_ids') || $request->boolean('video_ids_sent')) {
+            $ids = array_map('intval', (array) $request->input('video_ids', []));
+            Video::where('post_id', $post->id)->whereNotIn('id', $ids ?: [0])->update(['post_id' => null]);
+            Video::whereIn('id', $ids)->update(['post_id' => $post->id]);
         }
     }
 

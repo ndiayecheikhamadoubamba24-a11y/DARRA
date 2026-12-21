@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Post extends Model
 {
@@ -24,6 +25,16 @@ class Post extends Model
     public function author(): BelongsTo
     {
         return $this->belongsTo(User::class, 'author_id');
+    }
+
+    public function photos(): HasMany
+    {
+        return $this->hasMany(PostPhoto::class)->orderBy('position')->orderBy('id');
+    }
+
+    public function videos(): HasMany
+    {
+        return $this->hasMany(Video::class)->latest('id');
     }
 
     public function scopePublished(Builder $q): Builder
