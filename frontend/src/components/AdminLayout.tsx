@@ -26,6 +26,7 @@ export default function AdminLayout() {
       items: [
         { to: '/admin/membres', label: 'Membres', icon: '👥', roles: ['tresorier'] },
         { to: '/admin/paiements', label: 'Paiements', icon: '💶', roles: ['tresorier'] },
+        { to: '/admin/rappels', label: 'Rappels WhatsApp', icon: '💬', roles: ['tresorier'] },
       ],
     },
     {

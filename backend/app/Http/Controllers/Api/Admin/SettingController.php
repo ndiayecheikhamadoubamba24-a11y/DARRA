@@ -21,6 +21,10 @@ class SettingController extends Controller
         $rules['monthly_fee'] = ['nullable', 'numeric', 'min:0', 'max:100000'];
         $rules['currency'] = ['nullable', 'string', 'max:5'];
         $rules['contact_email'] = ['nullable', 'email'];
+        $rules['reminder_template'] = ['nullable', 'string', 'max:1000'];
+        $rules['reminder_auto'] = ['nullable', 'in:0,1'];
+        $rules['reminder_day'] = ['nullable', 'integer', 'min:1', 'max:28'];
+        $rules['phone_country_code'] = ['nullable', 'regex:/^\d{1,4}$/'];
 
         $data = $request->validate($rules);
         Setting::put($data);

@@ -13,6 +13,7 @@ import MemberDetail from './pages/admin/MemberDetail'
 import Members from './pages/admin/Members'
 import Messages from './pages/admin/Messages'
 import Payments from './pages/admin/Payments'
+import Reminders from './pages/admin/Reminders'
 import { PostEdit, PostList } from './pages/admin/Posts'
 import Settings from './pages/admin/Settings'
 import Users from './pages/admin/Users'
@@ -52,6 +53,7 @@ export default function App() {
                 <Route path="membres" element={<RequireRole roles={['tresorier']}><Members /></RequireRole>} />
                 <Route path="membres/:id" element={<RequireRole roles={['tresorier']}><MemberDetail /></RequireRole>} />
                 <Route path="paiements" element={<RequireRole roles={['tresorier']}><Payments /></RequireRole>} />
+                <Route path="rappels" element={<RequireRole roles={['tresorier']}><Reminders /></RequireRole>} />
                 <Route path="publications" element={<RequireRole roles={['editeur']}><PostList /></RequireRole>} />
                 <Route path="publications/nouvelle" element={<RequireRole roles={['editeur']}><PostEdit /></RequireRole>} />
                 <Route path="publications/:id" element={<RequireRole roles={['editeur']}><PostEdit /></RequireRole>} />

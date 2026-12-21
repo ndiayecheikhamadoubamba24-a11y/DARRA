@@ -20,7 +20,11 @@ class Setting extends Model
     ];
 
     /** Paramètres réservés à l'administration. */
-    public const PRIVATE_KEYS = ['monthly_fee', 'currency'];
+    public const PRIVATE_KEYS = [
+        'monthly_fee', 'currency',
+        // Rappels WhatsApp
+        'reminder_template', 'reminder_auto', 'reminder_day', 'phone_country_code',
+    ];
 
     public static function allValues(): array
     {

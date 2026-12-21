@@ -13,6 +13,7 @@ export default function MemberFormModal({ member, onClose, onSaved }: { member?:
     joined_at: member?.joined_at ?? today(),
     notes: member?.notes ?? '',
     active: member?.active ?? true,
+    reminders_enabled: member?.reminders_enabled ?? true,
   })
   const [photo, setPhoto] = useState<File | null>(null)
   const [error, setError] = useState<unknown>(null)
@@ -71,6 +72,10 @@ export default function MemberFormModal({ member, onClose, onSaved }: { member?:
         <Field label="Remarques" hint="facultatif" error={fieldError(error, 'notes')}>
           <textarea className="input" rows={3} value={form.notes} onChange={set('notes')} />
         </Field>
+        <label className="checkbox">
+          <input type="checkbox" checked={form.reminders_enabled} onChange={(e) => setForm({ ...form, reminders_enabled: e.target.checked })} />
+          Accepte les rappels de cotisation par WhatsApp
+        </label>
         {member && (
           <label className="checkbox">
             <input type="checkbox" checked={form.active} onChange={(e) => setForm({ ...form, active: e.target.checked })} />

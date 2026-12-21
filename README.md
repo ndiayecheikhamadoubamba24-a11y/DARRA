@@ -26,6 +26,17 @@ Plateforme web du Daara Touba Tenerife (Îles Canaries, Espagne), conforme au ca
 - **Tableau de bord** : collecté ce mois / cette année / depuis le début, membres à jour et en retard, évolution sur 12 mois, derniers paiements.
 - **Journal d'audit** de toutes les actions importantes.
 
+### Rappels WhatsApp (V2)
+- Page **Rappels WhatsApp** : liste des membres en retard pour un mois, avec le message déjà rédigé
+  (prénom, période et **montant restant dû**).
+- **Mode « lien »** (sans configuration, gratuit) : bouton « Ouvrir WhatsApp » qui ouvre la conversation
+  avec le message prêt ; le responsable n'a plus qu'à appuyer sur Envoyer. Chaque ouverture est notée.
+- **Mode automatique** (API WhatsApp Cloud de Meta) : envoi groupé en un clic, et envoi **mensuel automatique**
+  le jour choisi (une seule relance automatique par membre et par mois).
+- Consentement : chaque membre peut refuser les rappels (case dans sa fiche). Les membres sans numéro valide sont signalés.
+- Message, jour d'envoi et indicatif par défaut (34 = Espagne) se règlent dans **Paramètres**.
+- Historique complet des rappels (date, mode, statut, erreur éventuelle, auteur).
+
 ### Publications
 - Actualités et activités (date, lieu, image), avec **prévisualisation**, **brouillon** et **publication programmée**.
 - Albums photos par événement (envoi multiple, légendes, visionneuse plein écran).
@@ -87,6 +98,26 @@ cd frontend && npm run build
 
 Les tests couvrent : connexion et rôles, historique et totaux, statuts à jour / en retard, correction tracée, interdiction de supprimer un paiement, annulation, reçu PDF, export Excel, absence de données privées sur l'API publique, brouillons invisibles, formulaire de contact.
 
+## Configurer l'envoi automatique WhatsApp (facultatif)
+
+Sans configuration, les rappels fonctionnent en mode « lien ». Pour l'envoi automatique :
+
+1. Créer un compte **WhatsApp Business Platform** sur [developers.facebook.com](https://developers.facebook.com)
+   (application de type Business, produit WhatsApp) et y enregistrer un numéro dédié au Daara.
+2. Créer un **modèle de message** (catégorie *Utilitaire*, langue *français*) nommé `rappel_cotisation`, par exemple :
+   > Assalamou alaykoum {{1}}, petit rappel du Daara Touba Tenerife : votre cotisation de {{2}} ({{3}}) n'a pas encore été enregistrée. Si vous avez déjà payé, merci de ne pas tenir compte de ce message.
+
+   `{{1}}` = prénom, `{{2}}` = période, `{{3}}` = montant. WhatsApp impose un modèle approuvé pour écrire en premier à quelqu'un ;
+   le texte libre des paramètres ne sert qu'au mode « lien ».
+3. Dans `backend/.env` : `WHATSAPP_TOKEN` (jeton d'accès permanent d'un utilisateur système), `WHATSAPP_PHONE_NUMBER_ID`,
+   `WHATSAPP_TEMPLATE=rappel_cotisation`, `WHATSAPP_TEMPLATE_LANG=fr`.
+4. Ajouter le planificateur Laravel au cron du serveur :
+   `* * * * * cd /chemin/vers/backend && php artisan schedule:run >> /dev/null 2>&1`
+5. Activer « Envoi automatique » dans Paramètres et choisir le jour du mois.
+
+Tester sans rien envoyer : `php artisan daara:rappels --force --dry-run`.
+Les conversations initiées par l'entreprise sont facturées par Meta selon le pays du destinataire.
+
 ## Mise en production
 
 1. **API** : hébergement PHP (VPS, Laravel Forge, Ploi…) avec PostgreSQL et HTTPS.
@@ -96,8 +127,8 @@ Les tests couvrent : connexion et rôles, historique et totaux, statuts à jour 
 3. **Sauvegardes** : sauvegarde quotidienne de la base PostgreSQL (`pg_dump`) et du dossier `backend/storage/app`, conservées hors du serveur.
 4. Changer le mot de passe administrateur à la première connexion (menu « Mon compte »).
 
-## Évolutions prévues (version 2)
-Rappels WhatsApp/SMS, paiement en ligne, espace personnel des membres, objectifs de collecte, version arabe et espagnole.
+## Évolutions prévues
+Rappels par SMS, paiement en ligne, espace personnel des membres, objectifs de collecte, version arabe et espagnole.
 
 ---
 Réalisé par Cheickh Amadou Bamba Ndiaye — Génie Informatique, Dakar.

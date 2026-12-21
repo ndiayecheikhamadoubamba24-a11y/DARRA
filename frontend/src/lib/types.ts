@@ -19,6 +19,7 @@ export interface Member {
   address: string | null
   joined_at: string
   active: boolean
+  reminders_enabled: boolean
   notes: string | null
   has_photo: boolean
   status?: MemberStatus
@@ -109,3 +110,29 @@ export interface Paginated<T> {
 }
 
 export type Settings = Record<string, string | null>
+
+export interface ReminderCandidate {
+  member: Pick<Member, 'id' | 'first_name' | 'last_name' | 'full_name' | 'phone' | 'reminders_enabled' | 'last_payment_at' | 'paid_for_period'>
+  phone: string | null
+  can_send: boolean
+  reason: 'refuse' | 'sans_numero' | null
+  message: string
+  link: string | null
+  reminded_count: number
+  last_reminded_at: string | null
+}
+
+export interface Reminder {
+  id: number
+  member_id: number
+  member?: { id: number; first_name: string; last_name: string; full_name: string }
+  period: string
+  mode: 'lien' | 'api'
+  status: 'ouvert' | 'envoye' | 'echec'
+  phone: string
+  message: string
+  error: string | null
+  automatic: boolean
+  sender?: { id: number; name: string } | null
+  created_at: string
+}

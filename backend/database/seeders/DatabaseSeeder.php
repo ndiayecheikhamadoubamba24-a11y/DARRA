@@ -47,6 +47,10 @@ class DatabaseSeeder extends Seeder
             'map_query' => 'Tenerife, Islas Canarias, España',
             'monthly_fee' => '10',
             'currency' => '€',
+            'reminder_template' => "Assalamou alaykoum {prenom},\n\nPetit rappel du {daara} : votre cotisation de {periode} ({montant}) n'a pas encore été enregistrée.\n\nSi vous avez déjà payé, merci de ne pas tenir compte de ce message. Jërëjëf !",
+            'reminder_auto' => '0',
+            'reminder_day' => '10',
+            'phone_country_code' => '34',
         ];
 
         foreach ($defaults as $key => $value) {

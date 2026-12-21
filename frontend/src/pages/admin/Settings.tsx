@@ -5,8 +5,17 @@ import { useSettings } from '../../lib/settings'
 import type { Settings as S } from '../../lib/types'
 import { useApi, useDocumentTitle } from '../../lib/useApi'
 
-const GROUPS: { title: string; fields: [string, string, ('text' | 'area' | 'number')?, string?][] }[] = [
+const GROUPS: { title: string; fields: [string, string, ('text' | 'area' | 'number' | 'toggle')?, string?][] }[] = [
   { title: 'Cotisations', fields: [['monthly_fee', 'Cotisation mensuelle attendue', 'number', "0 = n'importe quel versement rend le membre « à jour »"], ['currency', 'Devise', 'text', 'ex. €']] },
+  {
+    title: 'Rappels WhatsApp',
+    fields: [
+      ['reminder_template', 'Message de rappel', 'area', 'variables : {prenom} {nom} {periode} {montant} {daara}'],
+      ['reminder_day', 'Jour du mois pour l\'envoi automatique', 'number', 'de 1 à 28'],
+      ['phone_country_code', 'Indicatif par défaut', 'text', '34 = Espagne, utilisé si le numéro n\'a pas d\'indicatif'],
+      ['reminder_auto', 'Envoi automatique', 'toggle', 'nécessite l\'API WhatsApp Cloud configurée sur le serveur'],
+    ],
+  },
   { title: 'Identité', fields: [['site_name', 'Nom du Daara'], ['tagline', 'Sous-titre'], ['welcome_title', "Titre d'accueil"], ['welcome_text', "Message de bienvenue", 'area']] },
   { title: 'À propos', fields: [['about_history', 'Histoire', 'area'], ['about_values', 'Valeurs', 'area', 'une valeur par ligne'], ['about_mission', 'Mission', 'area'], ['about_organization', 'Organisation', 'area']] },
   { title: 'Coordonnées', fields: [['contact_phone', 'Téléphone'], ['contact_whatsapp', 'WhatsApp', 'text', 'numéro avec indicatif, ex. +34…'], ['contact_email', 'E-mail'], ['contact_address', 'Adresse'], ['map_query', 'Adresse pour la carte', 'text', 'ce qui sera cherché sur Google Maps']] },
@@ -55,7 +64,12 @@ export default function Settings() {
               {g.fields.map(([k, label, type, hint]) => (
                 <div key={k} style={type === 'area' ? { gridColumn: '1 / -1' } : undefined}>
                   <Field label={label} hint={hint} error={fieldError(error, k)}>
-                    {type === 'area' ? (
+                    {type === 'toggle' ? (
+                      <span className="checkbox">
+                        <input type="checkbox" checked={form[k] === '1'} onChange={(e) => setForm({ ...form, [k]: e.target.checked ? '1' : '0' })} />
+                        Activé
+                      </span>
+                    ) : type === 'area' ? (
                       <textarea className="input" rows={4} value={form[k] ?? ''} onChange={(e) => setForm({ ...form, [k]: e.target.value })} />
                     ) : (
                       <input className="input" type={type === 'number' ? 'number' : 'text'} step="0.01" min="0" value={form[k] ?? ''} onChange={(e) => setForm({ ...form, [k]: e.target.value })} />

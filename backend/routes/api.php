@@ -42,6 +42,10 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::post('contributions/{contribution}/cancel', [Admin\ContributionController::class, 'cancel']);
             Route::get('contributions/{contribution}/receipt', [Admin\ContributionController::class, 'receipt']);
             Route::get('export', Admin\ExportController::class);
+            Route::get('reminders', [Admin\ReminderController::class, 'index']);
+            Route::get('reminders/preview', [Admin\ReminderController::class, 'preview']);
+            Route::post('reminders/link', [Admin\ReminderController::class, 'logLink']);
+            Route::post('reminders/send', [Admin\ReminderController::class, 'send'])->middleware('throttle:10,1');
         });
 
         // Publications : administrateur et éditeur

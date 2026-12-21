@@ -15,7 +15,7 @@ class Member extends Model
     public const STATUS_INACTIVE = 'inactif';
 
     protected $fillable = [
-        'first_name', 'last_name', 'phone', 'address', 'joined_at', 'photo_path', 'active', 'notes',
+        'first_name', 'last_name', 'phone', 'address', 'joined_at', 'photo_path', 'active', 'notes', 'reminders_enabled',
     ];
 
     protected $hidden = ['photo_path'];
@@ -32,7 +32,13 @@ class Member extends Model
         return [
             'joined_at' => 'date:Y-m-d',
             'active' => 'boolean',
+            'reminders_enabled' => 'boolean',
         ];
+    }
+
+    public function reminders(): HasMany
+    {
+        return $this->hasMany(Reminder::class);
     }
 
     public function contributions(): HasMany

@@ -126,6 +126,7 @@ class MemberController extends Controller
             'address' => ['nullable', 'string', 'max:255'],
             'joined_at' => [$req, 'date'],
             'active' => ['sometimes', 'boolean'],
+            'reminders_enabled' => ['sometimes', 'boolean'],
             'notes' => ['nullable', 'string', 'max:2000'],
             'photo' => ['nullable', 'image', 'max:4096'],
         ]);

@@ -75,6 +75,9 @@ export default function MemberDetail() {
           <div className="row no-print">
             <button className="btn btn-ghost btn-sm" onClick={() => setEditing(true)}>Modifier</button>
             <button className="btn btn-ghost btn-sm" onClick={() => window.print()}>Imprimer</button>
+            {m.status === 'en_retard' && m.reminders_enabled && m.phone && (
+              <Link to="/admin/rappels" className="btn btn-ghost btn-sm">💬 Rappel WhatsApp</Link>
+            )}
             {m.active && <button className="btn btn-gold" onClick={() => setPaying(true)}>+ Enregistrer un paiement</button>}
           </div>
         </div>
