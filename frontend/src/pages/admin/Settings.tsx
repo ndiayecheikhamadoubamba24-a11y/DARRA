@@ -1,12 +1,13 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { ErrorBox, Field, fieldError, Spinner, useToast } from '../../components/ui'
+import SiteImages from './SiteImages'
 import { api } from '../../lib/api'
 import { useSettings } from '../../lib/settings'
 import type { Settings as S } from '../../lib/types'
 import { useApi, useDocumentTitle } from '../../lib/useApi'
 
 const GROUPS: { title: string; fields: [string, string, ('text' | 'area' | 'number' | 'toggle')?, string?][] }[] = [
-  { title: 'Cotisations', fields: [['monthly_fee', 'Cotisation mensuelle attendue', 'number', "0 = n'importe quel versement rend le membre « à jour »"], ['currency', 'Devise', 'text', 'ex. €']] },
+  { title: 'Cotisations', fields: [['monthly_fee', 'Cotisation mensuelle attendue', 'number', "0 = n'importe quel versement rend le membre « à jour »"], ['currency', 'Devise', 'text', 'FCFA par défaut']] },
   {
     title: 'Rappels WhatsApp',
     fields: [
@@ -57,6 +58,7 @@ export default function Settings() {
       </div>
       <ErrorBox error={error} />
       <div className="stack">
+        <SiteImages values={form} onChange={(s) => { setForm((f) => ({ ...f, ...s })); reloadPublic() }} />
         {GROUPS.map((g) => (
           <section key={g.title} className="card card-body stack">
             <h3 style={{ margin: 0 }}>{g.title}</h3>

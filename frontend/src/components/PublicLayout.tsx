@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
-import { useSetting, useSettings } from '../lib/settings'
+import { Logo, useSetting, useSettings } from '../lib/settings'
 import { MenuIcon } from './ui'
 
 const LINKS = [
   { to: '/', label: 'Accueil', end: true },
-  { to: '/a-propos', label: 'À propos' },
+  { to: '/qui-sommes-nous', label: 'Qui sommes-nous' },
   { to: '/activites', label: 'Activités' },
   { to: '/photos', label: 'Photos' },
   { to: '/videos', label: 'Vidéos' },
@@ -45,9 +45,10 @@ export default function PublicLayout() {
         </div>
       )}
       <header className="site-header">
+        <div className="sn-strip" aria-hidden="true" />
         <div className="container">
           <Link to="/" className="brand" aria-label="Accueil">
-            <img src="/logo.png" alt="" width={52} height={52} />
+            <Logo alt="" width={52} height={52} />
             <span>
               <strong>{name}</strong>
               <small>{tagline}</small>
@@ -76,11 +77,12 @@ export default function PublicLayout() {
       </main>
 
       <footer className="site-footer">
+        <div className="sn-strip" aria-hidden="true" style={{ marginTop: -44, marginBottom: 40 }} />
         <div className="container">
           <div className="cols">
             <div>
               <div className="brand" style={{ color: '#fff', marginBottom: 12 }}>
-                <img src="/logo.png" alt="" width={52} height={52} />
+                <Logo alt="" width={52} height={52} />
                 <span><strong>{name}</strong><small style={{ color: '#9fbcad' }}>{tagline}</small></span>
               </div>
               <p className="small" dir="rtl" lang="ar" style={{ color: 'var(--gold-500)', fontSize: '1.2rem', margin: 0 }}>دار طوبا طنريف</p>
@@ -100,7 +102,7 @@ export default function PublicLayout() {
             </div>
           </div>
           <div className="bottom">
-            <span>© {new Date().getFullYear()} {name}</span>
+            <span>© {new Date().getFullYear()} {name} · Jërëjëf ci seen ndimbal</span>
             <Link to="/admin">Espace des responsables</Link>
           </div>
         </div>

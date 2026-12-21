@@ -103,7 +103,6 @@ class ContributionController extends Controller
         $pdf = Pdf::loadView('pdf.receipt', [
             'c' => $contribution,
             'settings' => $settings,
-            'currency' => $settings['currency'] ?? '€',
             'logo' => is_file($logo) ? 'data:image/png;base64,'.base64_encode(file_get_contents($logo)) : null,
         ])->setPaper('a5');
 

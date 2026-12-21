@@ -24,6 +24,9 @@ interface Dash {
   recent?: (Contribution & { member: { id: number; first_name: string; last_name: string } })[]
 }
 
+/** 75000 → « 75k », 1250000 → « 1,3M » pour tenir au-dessus des barres. */
+const compact = (n: number) => (n >= 1e6 ? `${(n / 1e6).toLocaleString('fr-FR', { maximumFractionDigits: 1 })}M` : n >= 1e4 ? `${Math.round(n / 1e3)}k` : Math.round(n).toLocaleString('fr-FR'))
+
 export default function Dashboard() {
   useDocumentTitle('Tableau de bord')
   const { user, can } = useAuth()
@@ -80,7 +83,7 @@ export default function Dashboard() {
               <div className="bars" role="img" aria-label="Montants collectés par mois">
                 {data.monthly!.map((m, i) => (
                   <div key={m.month} className={`bar ${i === data.monthly!.length - 1 ? 'current' : ''}`} title={`${fmtPeriod(m.month)} : ${fmtMoney(m.total)}`}>
-                    <div className="fill" style={{ height: `${(m.total / max) * 85}%` }}>{m.total > 0 && <span>{Math.round(m.total)}</span>}</div>
+                    <div className="fill" style={{ height: `${(m.total / max) * 85}%` }}>{m.total > 0 && <span>{compact(m.total)}</span>}</div>
                     <div className="lbl">{fmtMonthShort(m.month)}</div>
                   </div>
                 ))}

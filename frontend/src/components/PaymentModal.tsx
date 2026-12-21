@@ -120,7 +120,7 @@ export default function PaymentModal({ member: initialMember, edit, monthlyFee, 
 
         <div className="grid-2">
           <Field label="Montant" hint={monthlyFee ? `cotisation : ${fmtMoney(monthlyFee)}` : undefined} error={fieldError(error, 'amount')}>
-            <input className="input" inputMode="decimal" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} required placeholder="10" />
+            <input className="input" inputMode="decimal" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} required placeholder="5000" />
           </Field>
           <Field label="Date du paiement" error={fieldError(error, 'paid_at')}>
             <input className="input" type="date" max={today()} value={form.paid_at} onChange={(e) => setForm({ ...form, paid_at: e.target.value })} required />

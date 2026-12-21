@@ -3,7 +3,7 @@ import PostCard from '../../components/PostCard'
 import { Spinner } from '../../components/ui'
 import VideoCard from '../../components/VideoCard'
 import { fmtDate } from '../../lib/format'
-import { useSetting } from '../../lib/settings'
+import { Logo, useSetting } from '../../lib/settings'
 import type { Album, Post, Video } from '../../lib/types'
 import { useApi, useDocumentTitle } from '../../lib/useApi'
 
@@ -15,22 +15,24 @@ export default function Home() {
   const title = useSetting('welcome_title', 'Bienvenue au Daara Touba Tenerife')
   const text = useSetting('welcome_text', "Une communauté unie autour de la foi, du savoir et de l'entraide.")
   const tagline = useSetting('tagline', 'Îles Canaries, Espagne')
+  const heroImage = useSetting('hero_image_url')
 
   return (
     <>
-      <section className="hero">
+      <section className={`hero ${heroImage ? 'hero-photo' : ''}`} style={heroImage ? { backgroundImage: `linear-gradient(100deg, rgb(8 59 39 / 92%) 0%, rgb(8 59 39 / 70%) 55%, rgb(8 59 39 / 35%) 100%), url("${heroImage}")` } : undefined}>
         <div className="container">
           <div>
             <div className="arabic" lang="ar" dir="rtl">دار طوبا طنريف</div>
+            <div className="wolof">Dalal ak jàmm · Bienvenue</div>
             <div className="eyebrow" style={{ color: 'var(--gold-500)' }}>{tagline}</div>
             <h1>{title}</h1>
             <p className="pre">{text}</p>
             <div className="row" style={{ marginTop: 24 }}>
               <Link to="/activites" className="btn btn-gold btn-lg">Nos activités</Link>
-              <Link to="/a-propos" className="btn btn-lg" style={{ background: 'rgb(255 255 255 / 12%)' }}>Découvrir le Daara</Link>
+              <Link to="/qui-sommes-nous" className="btn btn-lg" style={{ background: 'rgb(255 255 255 / 12%)' }}>Découvrir le Daara</Link>
             </div>
           </div>
-          <img className="logo-big" src="/logo.png" alt="Logo du Daara Touba Tenerife" width={260} height={260} />
+          <Logo className="logo-big" alt="Logo du Daara Touba Tenerife" width={260} height={260} />
         </div>
       </section>
 
@@ -75,7 +77,7 @@ export default function Home() {
               {data.albums.map((a) => (
                 <Link key={a.id} to={`/photos/${a.slug}`} className="card post-card">
                   <div className="thumb">
-                    {a.cover ? <img src={a.cover.url} alt="" loading="lazy" /> : <div className="ph"><img src="/logo.png" alt="" /></div>}
+                    {a.cover ? <img src={a.cover.url} alt="" loading="lazy" /> : <div className="ph"><Logo alt="" /></div>}
                   </div>
                   <div className="card-body">
                     <h3>{a.title}</h3>

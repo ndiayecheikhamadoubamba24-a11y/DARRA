@@ -22,7 +22,8 @@ class RemindersTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        Setting::put(['monthly_fee' => '10', 'currency' => '€', 'phone_country_code' => '34', 'site_name' => 'Daara Touba Tenerife']);
+        Setting::put(['monthly_fee' => '10', 'currency' => '€', 'phone_country_code' => '34', 'site_name' => 'Daara Touba Tenerife',
+            'reminder_template' => 'Salam {prenom}, cotisation de {periode} : reste {montant}.']);
         $this->user = User::factory()->create(['role' => 'tresorier']);
         Sanctum::actingAs($this->user);
     }

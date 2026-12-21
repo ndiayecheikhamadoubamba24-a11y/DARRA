@@ -1,3 +1,4 @@
+import { Logo } from '../../lib/settings'
 import { useState, type FormEvent } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { ErrorBox, Field, fieldError } from '../../components/ui'
@@ -34,7 +35,7 @@ export default function Login() {
   return (
     <div className="login-page">
       <form className="card card-body login-card stack" onSubmit={submit} style={{ paddingTop: 0, marginTop: 60 }}>
-        <img className="logo" src="/logo.png" alt="Daara Touba Tenerife" width={96} height={96} />
+        <Logo className="logo" alt="Daara Touba Tenerife" width={96} height={96} />
         <div className="center">
           <h1 style={{ fontSize: '1.4rem', marginBottom: 4 }}>Espace des responsables</h1>
           <p className="muted small" style={{ margin: 0 }}>Daara Touba Tenerife</p>

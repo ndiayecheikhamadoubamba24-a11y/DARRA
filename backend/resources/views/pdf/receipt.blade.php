@@ -47,7 +47,7 @@
     @if($c->note)<tr><td class="k">Note</td><td>{{ $c->note }}</td></tr>@endif
   </table>
 
-  <div class="amount">Montant reçu : {{ number_format((float) $c->amount, 2, ',', ' ') }} {{ $currency }}</div>
+  <div class="amount">Montant reçu : {{ \App\Services\Money::format((float) $c->amount) }}</div>
 
   <table class="foot" width="100%"><tr>
     <td class="muted">Enregistré par {{ $c->recorder?->name }}<br>le {{ $c->created_at->format('d/m/Y à H:i') }}</td>

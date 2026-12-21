@@ -48,7 +48,7 @@ class DemoSeeder extends Seeder
                     continue;
                 }
                 Contribution::create([
-                    'member_id' => $member->id, 'amount' => 10, 'paid_at' => $date, 'period' => $date->format('Y-m'),
+                    'member_id' => $member->id, 'amount' => 5000, 'paid_at' => $date, 'period' => $date->format('Y-m'),
                     'method' => $methods[($i + $m) % 3], 'recorded_by' => $admin->id,
                 ]);
             }

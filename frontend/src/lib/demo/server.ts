@@ -3,7 +3,8 @@
  * Les modifications restent dans l'onglet (sessionStorage) et disparaissent à sa fermeture.
  */
 import { ApiError } from '../api'
-import { buildDemoDb, illustration, ym, ymd, type DemoDb } from './data'
+import { fmtMoney } from '../format'
+import { buildDemoDb, ym, ymd, type DemoDb } from './data'
 
 const KEY = 'dtt_demo_db'
 const METHOD_LABEL: Record<string, string> = { especes: 'Espèces', virement: 'Virement', mobile_money: 'Mobile money' }
@@ -14,7 +15,10 @@ let db: DemoDb = load()
 function load(): DemoDb {
   try {
     const raw = sessionStorage.getItem(KEY)
-    if (raw) return JSON.parse(raw)
+    if (raw) {
+      const saved = JSON.parse(raw)
+      if (saved.version === 2) return saved
+    }
   } catch { /* données corrompues : on repart de zéro */ }
   return buildDemoDb()
 }
@@ -130,7 +134,7 @@ function contributionInput(b: Body, partial: boolean) {
 
 // ---------- Rappels WhatsApp ----------
 const periodLabel = (p: string) => { const s = new Date(p + '-15T12:00:00').toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }); return s[0].toUpperCase() + s.slice(1) }
-const money = (n: number) => `${n.toLocaleString('fr-FR', { maximumFractionDigits: 2 })} ${db.settings.currency || '€'}`
+const money = (n: number) => fmtMoney(n, db.settings.currency || 'FCFA')
 function normalizePhone(p: string | null) {
   if (!p) return null
   let d = p.replace(/\D/g, '')
@@ -176,8 +180,8 @@ function route(method: string, p: string[], q: URLSearchParams, b: Body, id: num
   // ===== Site public =====
   if (scope === 'public') {
     if (res === 'settings') {
-      const { monthly_fee: _f, currency: _c, reminder_template: _t, reminder_auto: _a, reminder_day: _d, phone_country_code: _p, ...pub } = db.settings
-      return pub
+      const { monthly_fee: _f, reminder_template: _t, reminder_auto: _a, reminder_day: _d, phone_country_code: _p, ...pub } = db.settings
+      return { logo_url: null, hero_image_url: null, about_image_url: null, ...pub }
     }
     const posts = db.posts.filter(published)
     const startToday = new Date(); startToday.setHours(0, 0, 0, 0)
@@ -203,6 +207,7 @@ function route(method: string, p: string[], q: URLSearchParams, b: Body, id: num
     }
     if (res === 'albums') return paginate(albums, page, 12)
     if (res === 'videos') return paginate(db.videos.filter(published), page, 12)
+    if (res === 'team') return [...db.team].filter((t) => t.visible).sort((a, c) => a.position - c.position)
     if (res === 'contact' && method === 'POST') {
       if (b.website) return { ok: true }
       if (!str(b.name)) invalid('name', 'Votre nom est obligatoire.')
@@ -458,6 +463,33 @@ function route(method: string, p: string[], q: URLSearchParams, b: Body, id: num
     if (method === 'DELETE') { db.videos = db.videos.filter((x) => x.id !== id); return undefined }
   }
 
+  // ===== Bureau =====
+  if (r === 'team') {
+    requireRole('editeur')
+    if (!p[2] && method === 'GET') return [...db.team].sort((a, c) => a.position - c.position)
+    const input = () => {
+      const d: Body = {}
+      for (const k of ['name', 'role_title', 'bio']) if (k in b) d[k] = str(b[k])
+      if ('visible' in b) d.visible = bool(b.visible)
+      if ('position' in b) d.position = Number(b.position)
+      if ('name' in b && !d.name) invalid('name', 'Le nom est obligatoire.')
+      if ('role_title' in b && !d.role_title) invalid('role_title', 'La fonction est obligatoire.')
+      if (b.photo instanceof File) d.photo_url = fileUrl(b.photo)
+      if (bool(b.remove_photo)) d.photo_url = null
+      return d
+    }
+    if (!p[2] && method === 'POST') {
+      const t: any = { id: nextId(db.team), bio: null, photo_url: null, visible: true, position: db.team.reduce((m, x) => Math.max(m, x.position), 0) + 1, ...input() }
+      if (!t.name) invalid('name', 'Le nom est obligatoire.')
+      if (!t.role_title) invalid('role_title', 'La fonction est obligatoire.')
+      db.team.push(t)
+      return t
+    }
+    const t = db.team.find((x) => x.id === id) ?? fail(404, 'Introuvable.')
+    if (method === 'PUT') { Object.assign(t, input()); return t }
+    if (method === 'DELETE') { db.team = db.team.filter((x) => x.id !== id); return undefined }
+  }
+
   // ===== Messages =====
   if (r === 'messages') {
     requireRole('editeur')
@@ -486,6 +518,14 @@ function route(method: string, p: string[], q: URLSearchParams, b: Body, id: num
     Object.assign(u, { name: b.name ?? u.name, email: b.email ?? u.email, role: b.role ?? u.role, active: b.active ?? u.active })
     audit('modification', 'User', u.id, { après: { name: u.name, role: u.role, active: u.active } })
     return u
+  }
+  if (r === 'settings' && p[2] === 'images') {
+    requireRole()
+    for (const k of ['logo', 'hero_image', 'about_image']) {
+      if (b[k] instanceof File) db.settings[`${k}_url`] = fileUrl(b[k])!
+      if (bool(b[`remove_${k}`])) delete db.settings[`${k}_url`]
+    }
+    return db.settings
   }
   if (r === 'settings') {
     requireRole()
@@ -519,11 +559,11 @@ export function demoFile(path: string): { blob: Blob; name: string; open?: boole
 table{width:100%;border-collapse:collapse;margin:16px 0}.a{background:#fbf6e6;border-left:4px solid #c9a227;padding:12px;font-size:18px;font-weight:700}.x{border:2px solid #b42318;color:#b42318;padding:8px;text-align:center;font-weight:700;margin-top:12px}
 .d{background:#0e5c3c;color:#fff;padding:8px 12px;border-radius:8px;font-size:13px;margin-bottom:16px}@media print{.d,button{display:none}}</style>
 <div class="d">Version de démonstration : dans la vraie plateforme, ce reçu est un fichier PDF.</div>
-<div class="h"><img src="${location.origin}/logo.png" alt=""><div><div class="n">${esc(db.settings.site_name)}</div><small>${esc(db.settings.contact_address)}</small></div><h1>REÇU DE COTISATION<br><small>N° ${esc(c.receipt_number)}</small></h1></div>
+<div class="h"><img src="${db.settings.logo_url || location.origin + '/logo.png'}" alt=""><div><div class="n">${esc(db.settings.site_name)}</div><small>${esc(db.settings.contact_address)}</small></div><h1>REÇU DE COTISATION<br><small>N° ${esc(c.receipt_number)}</small></h1></div>
 ${c.cancelled_at ? `<div class="x">PAIEMENT ANNULÉ — ${esc(c.cancel_reason)}</div>` : ''}
 <table><tr><td>Reçu de</td><td><b>${esc(c.member?.full_name)}</b></td></tr><tr><td>Date du paiement</td><td>${new Date(c.paid_at).toLocaleDateString('fr-FR')}</td></tr>
 <tr><td>Période concernée</td><td>${esc(periodLabel(c.period))}</td></tr><tr><td>Mode de paiement</td><td>${esc(c.method_label)}</td></tr>${c.note ? `<tr><td>Note</td><td>${esc(c.note)}</td></tr>` : ''}</table>
-<div class="a">Montant reçu : ${Number(c.amount).toLocaleString('fr-FR', { minimumFractionDigits: 2 })} ${esc(db.settings.currency)}</div>
+<div class="a">Montant reçu : ${esc(money(Number(c.amount)))}</div>
 <p style="color:#5b6b63;font-size:13px;margin-top:24px">Enregistré par ${esc(c.recorder?.name)}</p><button onclick="print()">Imprimer</button></html>`
     return { blob: new Blob([html], { type: 'text/html' }), name: `recu-${c.receipt_number}.html`, open: true }
   }
@@ -538,4 +578,3 @@ ${c.cancelled_at ? `<div class="x">PAIEMENT ANNULÉ — ${esc(c.cancel_reason)}<
   return fail(404, 'Fichier indisponible dans la démonstration.')
 }
 
-export { illustration }

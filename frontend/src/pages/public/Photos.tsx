@@ -1,3 +1,4 @@
+import { Logo } from '../../lib/settings'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import Lightbox from '../../components/Lightbox'
@@ -27,7 +28,7 @@ export function Albums() {
             {data?.data.map((a) => (
               <Link key={a.id} to={`/photos/${a.slug}`} className="card post-card">
                 <div className="thumb">
-                  {a.cover ? <img src={a.cover.url} alt="" loading="lazy" /> : <div className="ph"><img src="/logo.png" alt="" /></div>}
+                  {a.cover ? <img src={a.cover.url} alt="" loading="lazy" /> : <div className="ph"><Logo alt="" /></div>}
                 </div>
                 <div className="card-body">
                   <h3>{a.title}</h3>

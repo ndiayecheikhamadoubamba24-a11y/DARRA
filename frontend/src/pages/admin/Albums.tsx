@@ -1,3 +1,4 @@
+import { Logo } from '../../lib/settings'
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Empty, ErrorBox, Field, fieldError, Modal, Spinner, useToast } from '../../components/ui'
@@ -63,7 +64,7 @@ export function AlbumList() {
       <div className="cards">
         {data?.map((a) => (
           <Link key={a.id} to={`/admin/albums/${a.id}`} className="card post-card">
-            <div className="thumb">{a.cover ? <img src={a.cover.url} alt="" /> : <div className="ph"><img src="/logo.png" alt="" /></div>}</div>
+            <div className="thumb">{a.cover ? <img src={a.cover.url} alt="" /> : <div className="ph"><Logo alt="" /></div>}</div>
             <div className="card-body">
               <h3>{a.title}</h3>
               <div className="muted small">{fmtDate(a.event_date)} · {a.photos_count} photo(s)</div>

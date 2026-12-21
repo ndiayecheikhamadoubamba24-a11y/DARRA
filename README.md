@@ -4,7 +4,9 @@
 
 Plateforme web du Daara Touba Tenerife (Îles Canaries, Espagne), conforme au cahier des charges v1.0 (décembre 2026).
 
-- **Site vitrine public** : Accueil, À propos, Activités, Photos, Vidéos, Contact. Pensé d'abord pour le téléphone.
+- **Site vitrine public** : Accueil, Qui sommes-nous (histoire, valeurs et présentation du bureau), Activités, Photos, Vidéos, Contact. Pensé d'abord pour le téléphone, aux couleurs du Sénégal.
+- **Images envoyées depuis l'administration** : logo, grande image de l'accueil, image de « Qui sommes-nous », photos du bureau, albums photos et images des publications. Sans image, le site garde son style vert et or.
+- **Montants en francs CFA** (sans centimes), devise modifiable dans les Paramètres.
 - **Espace des responsables** (protégé) : membres, cotisations, publications, comptes et paramètres.
 
 | Dossier | Contenu |

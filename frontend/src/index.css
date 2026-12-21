@@ -316,3 +316,43 @@ table.table { width: 100%; border-collapse: collapse; font-size: .95rem; }
 .demo-banner { position: relative; z-index: 70; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; justify-content: center;
   padding: 8px 16px; background: var(--gold-500); color: var(--green-900); font-size: .88rem; text-align: center; }
 .demo-banner a, .demo-banner .link-btn { color: var(--green-900); font-weight: 700; }
+
+/* ---------- Identité sénégalaise ---------- */
+:root { --sn-green: #00853f; --sn-yellow: #fdef42; --sn-red: #e31b23; }
+/* Bande vert-jaune-rouge, aux couleurs du Sénégal */
+.sn-strip { height: 5px; background: linear-gradient(90deg, var(--sn-green) 0 33.3%, var(--sn-yellow) 33.3% 66.6%, var(--sn-red) 66.6% 100%); }
+.site-header { border-bottom: 0; }
+.site-header::after { content: ''; display: block; height: 3px; background: var(--gold-500); }
+.site-header .sn-strip { height: 4px; }
+.wolof { font-style: italic; color: #e9dca4; margin-bottom: .6em; font-size: 1.05rem; }
+/* Motif géométrique discret (inspiré des tissus et des portes ouvragées) */
+.hero, .page-hero {
+  background-image:
+    repeating-linear-gradient(45deg, rgb(255 255 255 / 3.5%) 0 2px, transparent 2px 22px),
+    repeating-linear-gradient(-45deg, rgb(201 162 39 / 5%) 0 2px, transparent 2px 22px),
+    radial-gradient(1200px 500px at 85% -10%, #1b8a5b 0%, transparent 60%),
+    linear-gradient(160deg, var(--green-700), var(--green-900));
+}
+.hero.hero-photo { background-size: cover; background-position: center; }
+.hero.hero-photo::after { display: none; }
+
+.about-grid { display: grid; gap: 32px; align-items: center; }
+@media (min-width: 860px) { .about-grid { grid-template-columns: 1.2fr 1fr; } }
+.about-image { width: 100%; border-radius: 16px; box-shadow: var(--shadow); object-fit: cover; aspect-ratio: 4/3; border-bottom: 5px solid var(--gold-500); }
+
+.team { display: grid; gap: 20px; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); margin-top: 20px; }
+.team-card { text-align: center; padding: 20px 16px; background: #fff; border-radius: var(--radius); border: 1px solid var(--line); }
+.team-card h3 { margin: 12px 0 2px; font-size: 1.08rem; }
+.team-role { color: var(--gold-600); font-weight: 700; font-size: .9rem; margin-bottom: 8px; }
+.team-photo { width: 120px; height: 120px; margin: 0 auto; border-radius: 50%; overflow: hidden; background: var(--green-100); display: grid; place-items: center;
+  border: 4px solid #fff; box-shadow: 0 0 0 3px var(--gold-500); color: var(--green-700); font-weight: 800; font-size: 1.8rem; flex: none; }
+.team-photo img { width: 100%; height: 100%; object-fit: cover; }
+
+.image-slot { border: 2px dashed #c9d5ce; border-radius: 12px; display: grid; place-items: center; overflow: hidden; background: var(--green-50); }
+.image-slot.wide { aspect-ratio: 16/9; }
+.image-slot.round { aspect-ratio: 1; max-width: 160px; border-radius: 50%; }
+.image-slot img { width: 100%; height: 100%; object-fit: cover; }
+.image-slot.round img { object-fit: contain; }
+label.btn { cursor: pointer; }
+
+.stat .value { font-size: clamp(1.25rem, 1rem + 0.9vw, 1.6rem); white-space: nowrap; }

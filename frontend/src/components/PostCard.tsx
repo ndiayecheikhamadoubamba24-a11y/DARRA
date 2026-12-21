@@ -1,3 +1,4 @@
+import { Logo } from '../lib/settings'
 import { Link } from 'react-router-dom'
 import { fmtDate, fmtTime } from '../lib/format'
 import type { Post } from '../lib/types'
@@ -10,7 +11,7 @@ export default function PostCard({ post }: { post: Post }) {
         {post.cover_url ? (
           <img src={post.cover_url} alt="" loading="lazy" />
         ) : (
-          <div className="ph"><img src="/logo.png" alt="" /></div>
+          <div className="ph"><Logo alt="" /></div>
         )}
         {d && (
           <div className="date-chip" aria-hidden="true">

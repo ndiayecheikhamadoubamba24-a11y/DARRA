@@ -1,3 +1,4 @@
+import { Logo } from '../lib/settings'
 import { useEffect, useState } from 'react'
 import { Link, Navigate, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
@@ -35,6 +36,7 @@ export default function AdminLayout() {
         { to: '/admin/publications', label: 'Actualités & activités', icon: '📰', roles: ['editeur'] },
         { to: '/admin/albums', label: 'Photos', icon: '🖼', roles: ['editeur'] },
         { to: '/admin/videos', label: 'Vidéos', icon: '🎬', roles: ['editeur'] },
+        { to: '/admin/bureau', label: 'Le bureau', icon: '🤝', roles: ['editeur'] },
         { to: '/admin/messages', label: 'Messages', icon: '✉', roles: ['editeur'], count: dash?.unread_messages },
       ],
     },
@@ -51,7 +53,7 @@ export default function AdminLayout() {
   const nav = (
     <>
       <Link to="/admin" className="brand">
-        <img src="/logo.png" alt="" width={44} height={44} />
+        <Logo alt="" width={44} height={44} />
         <span><strong>Daara Touba</strong><small>Espace des responsables</small></span>
       </Link>
       <nav aria-label="Administration">
@@ -90,7 +92,7 @@ export default function AdminLayout() {
       <div style={{ minWidth: 0 }}>
         <div className="admin-top">
           <Link to="/admin" className="brand">
-            <img src="/logo.png" alt="" width={38} height={38} />
+            <Logo alt="" width={38} height={38} />
             <strong>Daara Touba</strong>
           </Link>
           <button className="menu-btn" onClick={() => setOpen(true)} aria-label="Ouvrir le menu"><MenuIcon /></button>

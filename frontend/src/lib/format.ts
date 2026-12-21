@@ -18,9 +18,19 @@ export const fmtPeriod = (p?: string | null) => {
 }
 export const fmtMonthShort = (p: string) => monthShort.format(new Date(p + '-15T12:00:00')).replace('.', '')
 
-export const fmtMoney = (n: number | string | null | undefined, currency = '€') => {
+/** Devise du site (paramètre « currency »), mise à jour au chargement des paramètres. */
+let siteCurrency = 'FCFA'
+export const setCurrency = (c?: string | null) => {
+  siteCurrency = c?.trim() || 'FCFA'
+}
+export const getCurrency = () => siteCurrency
+
+/** Le franc CFA n'a pas de centimes : 5 000 FCFA. */
+export const fmtMoney = (n: number | string | null | undefined, currency = siteCurrency) => {
   const v = Number(n ?? 0)
-  return `${v.toLocaleString('fr-FR', { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 })} ${currency}`
+  const noCents = /^(fcfa|xof|cfa)$/i.test(currency)
+  const digits = noCents ? 0 : v % 1 ? 2 : 0
+  return `${v.toLocaleString('fr-FR', { minimumFractionDigits: digits, maximumFractionDigits: digits })} ${currency}`
 }
 
 export const today = () => {

@@ -136,3 +136,13 @@ export interface Reminder {
   sender?: { id: number; name: string } | null
   created_at: string
 }
+
+export interface TeamMember {
+  id: number
+  name: string
+  role_title: string
+  bio: string | null
+  photo_url: string | null
+  position: number
+  visible: boolean
+}

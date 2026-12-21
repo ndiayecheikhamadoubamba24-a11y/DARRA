@@ -7,6 +7,7 @@ use App\Models\Album;
 use App\Models\ContactMessage;
 use App\Models\Post;
 use App\Models\Setting;
+use App\Models\TeamMember;
 use App\Models\Video;
 use Illuminate\Http\Request;
 
@@ -17,7 +18,7 @@ class SiteController extends Controller
 {
     public function settings()
     {
-        return collect(Setting::allValues())->only(Setting::PUBLIC_KEYS);
+        return Setting::publicValues();
     }
 
     public function home()
@@ -29,6 +30,12 @@ class SiteController extends Controller
             'albums' => Album::published()->with('cover')->withCount('photos')->latest('event_date')->limit(4)->get(),
             'videos' => Video::published()->latest('published_at')->limit(2)->get(),
         ];
+    }
+
+    /** Le bureau du Daara (page « Qui sommes-nous »). */
+    public function team()
+    {
+        return TeamMember::where('visible', true)->orderBy('position')->orderBy('id')->get();
     }
 
     public function posts(Request $request)

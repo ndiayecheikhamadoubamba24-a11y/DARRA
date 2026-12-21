@@ -18,7 +18,7 @@ use Throwable;
  */
 class WhatsApp
 {
-    public const DEFAULT_TEMPLATE = "Assalamou alaykoum {prenom},\n\nPetit rappel du {daara} : votre cotisation de {periode} ({montant}) n'a pas encore été enregistrée.\n\nSi vous avez déjà payé, merci de ne pas tenir compte de ce message. Jërëjëf !";
+    public const DEFAULT_TEMPLATE = "Assalamou alaykoum {prenom},\n\nPetit rappel du {daara} : votre cotisation de {periode} n'a pas encore été enregistrée.\n\nSi vous avez déjà payé, merci de ne pas tenir compte de ce message. Jërëjëf !";
 
     public static function apiConfigured(): bool
     {
@@ -58,9 +58,7 @@ class WhatsApp
 
     public static function amountLabel(float $amount): string
     {
-        $currency = Setting::get('currency', '€');
-
-        return rtrim(rtrim(number_format($amount, 2, ',', ' '), '0'), ',').' '.$currency;
+        return Money::format($amount);
     }
 
     /** Montant restant dû pour la période (cotisation mensuelle - déjà versé). */
@@ -116,7 +114,7 @@ class WhatsApp
                             'parameters' => [
                                 ['type' => 'text', 'text' => $member->first_name],
                                 ['type' => 'text', 'text' => self::periodLabel($period)],
-                                ['type' => 'text', 'text' => $due > 0 ? self::amountLabel($due) : self::amountLabel(MemberStatus::monthlyFee())],
+                                ['type' => 'text', 'text' => $due > 0 ? self::amountLabel($due) : 'montant habituel'],
                             ],
                         ]],
                     ],

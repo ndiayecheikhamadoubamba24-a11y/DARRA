@@ -16,6 +16,7 @@ Route::prefix('public')->group(function () {
     Route::get('albums', [SiteController::class, 'albums']);
     Route::get('albums/{slug}', [SiteController::class, 'album']);
     Route::get('videos', [SiteController::class, 'videos']);
+    Route::get('team', [SiteController::class, 'team']);
     Route::post('contact', [SiteController::class, 'contact'])->middleware('throttle:5,10');
 });
 
@@ -56,6 +57,7 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::put('photos/{photo}', [Admin\AlbumController::class, 'updatePhoto']);
             Route::delete('photos/{photo}', [Admin\AlbumController::class, 'destroyPhoto']);
             Route::apiResource('videos', Admin\VideoController::class)->except('show');
+            Route::apiResource('team', Admin\TeamController::class)->except('show');
             Route::get('messages', [Admin\MessageController::class, 'index']);
             Route::post('messages/{message}/read', [Admin\MessageController::class, 'markRead']);
             Route::delete('messages/{message}', [Admin\MessageController::class, 'destroy']);
@@ -68,6 +70,7 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::put('users/{user}', [Admin\UserController::class, 'update']);
             Route::get('settings', [Admin\SettingController::class, 'index']);
             Route::put('settings', [Admin\SettingController::class, 'update']);
+            Route::post('settings/images', [Admin\SettingController::class, 'images']);
             Route::get('audit', [Admin\AuditLogController::class, 'index']);
         });
     });

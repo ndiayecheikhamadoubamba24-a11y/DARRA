@@ -1,4 +1,4 @@
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import AdminLayout, { RequireRole } from './components/AdminLayout'
 import DemoBanner from './components/DemoBanner'
 import { DEMO } from './lib/api'
@@ -18,6 +18,7 @@ import Payments from './pages/admin/Payments'
 import Reminders from './pages/admin/Reminders'
 import { PostEdit, PostList } from './pages/admin/Posts'
 import Settings from './pages/admin/Settings'
+import Team from './pages/admin/Team'
 import Users from './pages/admin/Users'
 import AdminVideos from './pages/admin/Videos'
 import About from './pages/public/About'
@@ -39,7 +40,8 @@ export default function App() {
             <Routes>
               <Route element={<PublicLayout />}>
                 <Route index element={<Home />} />
-                <Route path="a-propos" element={<About />} />
+                <Route path="qui-sommes-nous" element={<About />} />
+                <Route path="a-propos" element={<Navigate to="/qui-sommes-nous" replace />} />
                 <Route path="activites" element={<Activities />} />
                 <Route path="activites/:slug" element={<PostPage />} />
                 <Route path="photos" element={<Albums />} />
@@ -63,6 +65,7 @@ export default function App() {
                 <Route path="albums" element={<RequireRole roles={['editeur']}><AlbumList /></RequireRole>} />
                 <Route path="albums/:id" element={<RequireRole roles={['editeur']}><AlbumEdit /></RequireRole>} />
                 <Route path="videos" element={<RequireRole roles={['editeur']}><AdminVideos /></RequireRole>} />
+                <Route path="bureau" element={<RequireRole roles={['editeur']}><Team /></RequireRole>} />
                 <Route path="messages" element={<RequireRole roles={['editeur']}><Messages /></RequireRole>} />
                 <Route path="utilisateurs" element={<RequireRole roles={[]}><Users /></RequireRole>} />
                 <Route path="parametres" element={<RequireRole roles={[]}><Settings /></RequireRole>} />
