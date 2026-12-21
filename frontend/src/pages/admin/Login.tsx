@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { ErrorBox, Field, fieldError } from '../../components/ui'
+import { DEMO } from '../../lib/api'
 import { useAuth } from '../../lib/auth'
 import { useDocumentTitle } from '../../lib/useApi'
 
@@ -38,7 +39,24 @@ export default function Login() {
           <h1 style={{ fontSize: '1.4rem', marginBottom: 4 }}>Espace des responsables</h1>
           <p className="muted small" style={{ margin: 0 }}>Daara Touba Tenerife</p>
         </div>
-        {!fieldError(error, 'email') && <ErrorBox error={error} />}
+        {DEMO && (
+          <div className="stack" style={{ marginTop: 4 }}>
+            <div className="alert alert-info small">Démonstration : choisissez un rôle pour entrer, sans mot de passe.</div>
+            {[
+              ['admin@demo.daara', 'Entrer comme responsable principal'],
+              ['tresorier@demo.daara', 'Entrer comme trésorier'],
+              ['editeur@demo.daara', 'Entrer comme éditeur'],
+            ].map(([mail, label]) => (
+              <button key={mail} type="button" className="btn btn-gold btn-block" disabled={busy} onClick={async () => {
+                setBusy(true)
+                try { await login(mail, 'demo'); nav('/admin', { replace: true }) } catch (err) { setError(err); setBusy(false) }
+              }}>{label}</button>
+            ))}
+            <a href="/" className="center small">← Retour au site</a>
+          </div>
+        )}
+        {!DEMO && !fieldError(error, 'email') && <ErrorBox error={error} />}
+        {!DEMO && <>
         <Field label="Adresse e-mail" error={fieldError(error, 'email')}>
           <input className="input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="username" autoFocus />
         </Field>
@@ -47,6 +65,7 @@ export default function Login() {
         </Field>
         <button className="btn btn-lg btn-block" disabled={busy}>{busy ? 'Connexion…' : 'Se connecter'}</button>
         <a href="/" className="center small">← Retour au site</a>
+        </>}
       </form>
     </div>
   )

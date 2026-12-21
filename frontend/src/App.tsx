@@ -1,5 +1,7 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import AdminLayout, { RequireRole } from './components/AdminLayout'
+import DemoBanner from './components/DemoBanner'
+import { DEMO } from './lib/api'
 import PublicLayout from './components/PublicLayout'
 import { ToastProvider } from './components/ui'
 import { AuthProvider } from './lib/auth'
@@ -33,6 +35,7 @@ export default function App() {
       <SettingsProvider>
         <AuthProvider>
           <ToastProvider>
+            {DEMO && <DemoBanner />}
             <Routes>
               <Route element={<PublicLayout />}>
                 <Route index element={<Home />} />

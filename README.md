@@ -118,6 +118,24 @@ Sans configuration, les rappels fonctionnent en mode « lien ». Pour l'envoi au
 Tester sans rien envoyer : `php artisan daara:rappels --force --dry-run`.
 Les conversations initiées par l'entreprise sont facturées par Meta selon le pays du destinataire.
 
+## Version de démonstration (Netlify, gratuite)
+
+Une démo complète tourne **sans serveur**, entièrement dans le navigateur, avec des données fictives
+(14 membres, paiements, actualités, albums). Les visiteurs entrent dans l'espace des responsables en un clic
+(responsable, trésorier ou éditeur). Rien n'est enregistré ni envoyé : tout disparaît à la fermeture de l'onglet.
+
+```bash
+cd frontend
+npm run build:demo        # produit le dossier frontend/dist-demo
+```
+
+Mise en ligne : créer un compte gratuit sur [netlify.com](https://app.netlify.com/drop), puis glisser-déposer
+le dossier `dist-demo` sur la page « Netlify Drop ». Le fichier `frontend/netlify.toml` permet aussi un déploiement
+automatique depuis GitHub (dossier de base : `frontend`).
+
+Différences avec la vraie plateforme : le reçu s'ouvre en page HTML (au lieu d'un PDF), l'export est un fichier CSV
+(au lieu d'Excel), et les rappels WhatsApp ne ciblent aucun numéro.
+
 ## Mise en production
 
 1. **API** : hébergement PHP (VPS, Laravel Forge, Ploi…) avec PostgreSQL et HTTPS.

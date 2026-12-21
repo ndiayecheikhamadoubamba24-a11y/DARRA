@@ -1,0 +1,10 @@
+# Version de démonstration (données fictives, sans serveur).
+# Déploiement automatique depuis GitHub : base = "frontend".
+[build]
+  command = "npm run build:demo"
+  publish = "dist-demo"
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
