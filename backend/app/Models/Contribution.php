@@ -21,7 +21,7 @@ class Contribution extends Model
 
     protected $fillable = [
         'receipt_number', 'member_id', 'amount', 'paid_at', 'period', 'method', 'note',
-        'recorded_by', 'cancelled_at', 'cancelled_by', 'cancel_reason',
+        'recorded_by', 'recorded_by_name', 'cancelled_at', 'cancelled_by', 'cancelled_by_name', 'cancel_reason',
     ];
 
     protected function casts(): array
@@ -35,6 +35,16 @@ class Contribution extends Model
 
     protected static function booted(): void
     {
+        // Le nom de la personne est copié : il reste lisible même si son compte est supprimé.
+        static::saving(function (Contribution $c) {
+            if ($c->recorded_by && ! $c->recorded_by_name) {
+                $c->recorded_by_name = User::find($c->recorded_by)?->name;
+            }
+            if ($c->cancelled_by && ! $c->cancelled_by_name) {
+                $c->cancelled_by_name = User::find($c->cancelled_by)?->name;
+            }
+        });
+
         static::creating(function (Contribution $c) {
             if (! $c->receipt_number) {
                 $c->receipt_number = 'TMP-'.bin2hex(random_bytes(6));
@@ -59,7 +69,8 @@ class Contribution extends Model
 
     public function recorder(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'recorded_by');
+        return $this->belongsTo(User::class, 'recorded_by')
+            ->withDefault(fn (User $u, Contribution $c) => $u->forceFill(['name' => $c->recorded_by_name ?? 'Compte supprimé']));
     }
 
     public function canceller(): BelongsTo

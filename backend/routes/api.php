@@ -68,6 +68,7 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('users', [Admin\UserController::class, 'index']);
             Route::post('users', [Admin\UserController::class, 'store']);
             Route::put('users/{user}', [Admin\UserController::class, 'update']);
+            Route::delete('users/{user}', [Admin\UserController::class, 'destroy']);
             Route::get('settings', [Admin\SettingController::class, 'index']);
             Route::put('settings', [Admin\SettingController::class, 'update']);
             Route::post('settings/images', [Admin\SettingController::class, 'images']);

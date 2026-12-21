@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 
@@ -61,5 +62,27 @@ class UserController extends Controller
         ]);
 
         return $user->only(['id', 'name', 'email', 'role', 'active']);
+    }
+
+    /**
+     * Suppression définitive d'un compte : il ne peut plus se connecter et son adresse e-mail
+     * redevient libre pour créer un nouveau compte. Les paiements qu'il a saisis restent, avec son nom.
+     */
+    public function destroy(Request $request, User $user)
+    {
+        abort_if($user->is($request->user()), 422, 'Vous ne pouvez pas supprimer votre propre compte.');
+        abort_if(
+            $user->role === 'admin' && User::where('role', 'admin')->where('active', true)->whereKeyNot($user->id)->doesntExist(),
+            422,
+            'Impossible de supprimer le dernier responsable principal.'
+        );
+
+        AuditLog::record('suppression', $user, ['nom' => $user->name, 'email' => $user->email, 'rôle' => $user->role]);
+        $user->tokens()->delete();
+        DB::table('sessions')->where('user_id', $user->id)->delete();
+        DB::table('password_reset_tokens')->where('email', $user->email)->delete();
+        $user->delete();
+
+        return response()->noContent();
     }
 }

@@ -53,6 +53,25 @@ export default function Users() {
   const { user: me } = useAuth()
   const { data, loading, reload } = useApi<User[]>('/admin/users')
   const [editing, setEditing] = useState<User | 'new' | null>(null)
+  const [deleting, setDeleting] = useState<User | null>(null)
+  const [confirmText, setConfirmText] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  const remove = async () => {
+    if (!deleting) return
+    setBusy(true)
+    try {
+      await api.del(`/admin/users/${deleting.id}`)
+      toast(`Le compte de ${deleting.name} a été supprimé.`)
+      setDeleting(null)
+      reload()
+    } catch (e) {
+      toast((e as Error).message, true)
+    } finally {
+      setBusy(false)
+    }
+  }
+
   return (
     <>
       <div className="page-title">
@@ -72,12 +91,35 @@ export default function Users() {
                   <td data-label="E-mail">{u.email}</td>
                   <td data-label="Rôle">{ROLE_LABEL[u.role]}</td>
                   <td data-label="État">{u.active ? <span className="badge badge-ok">Actif</span> : <span className="badge badge-off">Désactivé</span>}</td>
-                  <td style={{ textAlign: 'right' }}><button className="btn btn-ghost btn-sm" onClick={() => setEditing(u)}>Modifier</button></td>
+                  <td style={{ textAlign: 'right' }}>
+                    <div className="row" style={{ justifyContent: 'flex-end', gap: 6 }}>
+                      <button className="btn btn-ghost btn-sm" onClick={() => setEditing(u)}>Modifier</button>
+                      {u.id !== me?.id && <button className="btn btn-danger btn-sm" onClick={() => { setDeleting(u); setConfirmText('') }}>Supprimer</button>}
+                    </div>
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
+      )}
+      {deleting && (
+        <Modal title="Supprimer ce compte ?" onClose={() => setDeleting(null)}
+          footer={<>
+            <button className="btn btn-ghost" onClick={() => setDeleting(null)}>Annuler</button>
+            <button className="btn btn-danger" disabled={busy || confirmText.trim().toUpperCase() !== 'SUPPRIMER'} onClick={remove}>Supprimer définitivement</button>
+          </>}>
+          <div className="stack">
+            <p style={{ margin: 0 }}>
+              Le compte de <strong>{deleting.name}</strong> ({deleting.email}) sera supprimé <strong>définitivement</strong> :
+              la personne ne pourra plus se connecter et l'adresse e-mail pourra servir à créer un nouveau compte.
+            </p>
+            <p className="muted small" style={{ margin: 0 }}>Les paiements qu'elle a saisis restent dans l'historique, avec son nom. Pour bloquer l'accès sans supprimer, utilisez plutôt « Modifier » puis décochez « Compte actif ».</p>
+            <Field label="Pour confirmer, tapez SUPPRIMER">
+              <input className="input" value={confirmText} onChange={(e) => setConfirmText(e.target.value)} autoFocus />
+            </Field>
+          </div>
+        </Modal>
       )}
       {editing && (
         <UserModal user={editing === 'new' ? undefined : editing} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); toast('Compte enregistré.'); reload() }} />

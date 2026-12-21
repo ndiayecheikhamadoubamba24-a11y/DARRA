@@ -579,6 +579,13 @@ function route(method: string, p: string[], q: URLSearchParams, b: Body, id: num
       audit('creation', 'User', u.id, { nom: u.name, rôle: u.role })
       return u
     }
+    if (method === 'DELETE') {
+      const target = db.users.find((x) => x.id === id) ?? fail(404, 'Compte introuvable.')
+      if (target.id === me.id) fail(422, 'Vous ne pouvez pas supprimer votre propre compte.')
+      db.users = db.users.filter((x) => x.id !== id)
+      audit('suppression', 'User', id, { nom: target.name, email: target.email })
+      return undefined
+    }
     const u = db.users.find((x) => x.id === id) ?? fail(404, 'Compte introuvable.')
     if (u.id === me.id && ((b.role && b.role !== 'admin') || b.active === false)) fail(422, "Vous ne pouvez pas retirer vos propres droits d'administrateur.")
     Object.assign(u, { name: b.name ?? u.name, email: b.email ?? u.email, role: b.role ?? u.role, active: b.active ?? u.active })
