@@ -1,0 +1,57 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Setting;
+use App\Models\User;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Str;
+
+class DatabaseSeeder extends Seeder
+{
+    /**
+     * Données initiales : compte administrateur principal + paramètres par défaut.
+     * Le mot de passe vient de ADMIN_PASSWORD ; s'il est absent, un mot de passe aléatoire est
+     * généré et affiché une seule fois dans la console.
+     */
+    public function run(): void
+    {
+        $email = strtolower(env('ADMIN_EMAIL', 'admin@daaratoubatenerife.org'));
+
+        if (! User::where('email', $email)->exists()) {
+            $password = env('ADMIN_PASSWORD') ?: Str::password(14, symbols: false);
+            User::create([
+                'name' => env('ADMIN_NAME', 'Administrateur'),
+                'email' => $email,
+                'password' => $password,
+                'role' => User::ROLE_ADMIN,
+            ]);
+            if (! env('ADMIN_PASSWORD')) {
+                $this->command?->warn("Compte administrateur créé : $email / $password (changez-le après la première connexion)");
+            }
+        }
+
+        $defaults = [
+            'site_name' => 'Daara Touba Tenerife',
+            'tagline' => 'Îles Canaries, Espagne',
+            'welcome_title' => 'Bienvenue au Daara Touba Tenerife',
+            'welcome_text' => "Une communauté unie autour de la foi, du savoir et de l'entraide, au cœur de Tenerife.",
+            'about_history' => "Le Daara Touba Tenerife rassemble les fidèles de la communauté mouride installés à Tenerife, aux Îles Canaries.\n\nCe texte peut être modifié depuis l'espace d'administration, rubrique Paramètres.",
+            'about_values' => "Foi et spiritualité\nTravail et dignité\nSolidarité et entraide\nTransmission du savoir",
+            'about_mission' => "Réunir la communauté, transmettre les enseignements, organiser les activités religieuses et culturelles, et soutenir chacun de ses membres.",
+            'about_organization' => "Le Daara est animé par un bureau de responsables : un responsable principal, un trésorier chargé des cotisations et une équipe chargée de la communication.",
+            'contact_phone' => '',
+            'contact_email' => '',
+            'contact_whatsapp' => '',
+            'contact_address' => 'Tenerife, Îles Canaries, Espagne',
+            'map_query' => 'Tenerife, Islas Canarias, España',
+            'monthly_fee' => '10',
+            'currency' => '€',
+        ];
+
+        foreach ($defaults as $key => $value) {
+            Setting::firstOrCreate(['key' => $key], ['value' => $value]);
+        }
+        cache()->forget('settings');
+    }
+}

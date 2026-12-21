@@ -1,0 +1,111 @@
+export type Role = 'admin' | 'tresorier' | 'editeur'
+
+export interface User {
+  id: number
+  name: string
+  email: string
+  role: Role
+  active?: boolean
+}
+
+export type MemberStatus = 'a_jour' | 'en_retard' | 'inactif'
+
+export interface Member {
+  id: number
+  first_name: string
+  last_name: string
+  full_name: string
+  phone: string | null
+  address: string | null
+  joined_at: string
+  active: boolean
+  notes: string | null
+  has_photo: boolean
+  status?: MemberStatus
+  paid_for_period?: number
+  total_paid?: number
+  last_payment_at?: string | null
+}
+
+export type Method = 'especes' | 'virement' | 'mobile_money'
+
+export interface Contribution {
+  id: number
+  receipt_number: string
+  member_id: number
+  member?: { id: number; first_name: string; last_name: string; full_name: string }
+  amount: string
+  paid_at: string
+  period: string
+  method: Method
+  method_label: string
+  note: string | null
+  recorded_by: number
+  recorder?: { id: number; name: string }
+  canceller?: { id: number; name: string } | null
+  cancelled_at: string | null
+  cancel_reason: string | null
+  created_at: string
+}
+
+export interface AuditEntry {
+  id: number
+  user: { id: number; name: string } | null
+  action: string
+  subject_type: string
+  subject_id: number | null
+  changes: Record<string, unknown> | null
+  created_at: string
+}
+
+export interface Post {
+  id: number
+  type: 'actualite' | 'activite'
+  title: string
+  slug: string
+  excerpt: string | null
+  body: string | null
+  event_date: string | null
+  location: string | null
+  cover_url: string | null
+  published_at: string | null
+  author?: { id: number; name: string } | null
+}
+
+export interface Photo {
+  id: number
+  album_id: number
+  url: string
+  caption: string | null
+  position: number
+}
+
+export interface Album {
+  id: number
+  title: string
+  slug: string
+  description: string | null
+  event_date: string | null
+  published_at: string | null
+  photos_count?: number
+  cover?: Photo | null
+  photos?: Photo[]
+}
+
+export interface Video {
+  id: number
+  title: string
+  description: string | null
+  youtube_id: string | null
+  file_url: string | null
+  published_at: string | null
+}
+
+export interface Paginated<T> {
+  data: T[]
+  current_page: number
+  last_page: number
+  total: number
+}
+
+export type Settings = Record<string, string | null>

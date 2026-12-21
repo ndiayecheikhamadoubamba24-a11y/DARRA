@@ -1,0 +1,44 @@
+const dateFmt = new Intl.DateTimeFormat('fr-FR', { day: '2-digit', month: 'long', year: 'numeric' })
+const shortFmt = new Intl.DateTimeFormat('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' })
+const timeFmt = new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit' })
+const monthFmt = new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric' })
+const monthShort = new Intl.DateTimeFormat('fr-FR', { month: 'short' })
+
+const parse = (d: string) => (/^\d{4}-\d{2}-\d{2}$/.test(d) ? new Date(d + 'T12:00:00') : new Date(d))
+
+export const fmtDate = (d?: string | null) => (d ? dateFmt.format(parse(d)) : '')
+export const fmtShort = (d?: string | null) => (d ? shortFmt.format(parse(d)) : '')
+export const fmtDateTime = (d?: string | null) => (d ? `${shortFmt.format(parse(d))} à ${timeFmt.format(parse(d))}` : '')
+export const fmtTime = (d?: string | null) => (d ? timeFmt.format(parse(d)) : '')
+
+export const fmtPeriod = (p?: string | null) => {
+  if (!p) return ''
+  const s = monthFmt.format(new Date(p + '-15T12:00:00'))
+  return s.charAt(0).toUpperCase() + s.slice(1)
+}
+export const fmtMonthShort = (p: string) => monthShort.format(new Date(p + '-15T12:00:00')).replace('.', '')
+
+export const fmtMoney = (n: number | string | null | undefined, currency = '€') => {
+  const v = Number(n ?? 0)
+  return `${v.toLocaleString('fr-FR', { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 })} ${currency}`
+}
+
+export const today = () => {
+  const d = new Date()
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+export const currentPeriod = () => today().slice(0, 7)
+
+/** Date ISO -> valeur d'un champ <input type="datetime-local">. */
+export const toLocalInput = (d?: string | null) => {
+  if (!d) return ''
+  const x = new Date(d)
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${x.getFullYear()}-${pad(x.getMonth() + 1)}-${pad(x.getDate())}T${pad(x.getHours())}:${pad(x.getMinutes())}`
+}
+/** Valeur locale -> ISO avec fuseau, pour que le serveur enregistre la bonne heure. */
+export const fromLocalInput = (v: string) => (v ? new Date(v).toISOString() : '')
+
+export const STATUS_LABEL = { a_jour: 'À jour', en_retard: 'En retard', inactif: 'Inactif' } as const
+export const ROLE_LABEL = { admin: 'Administrateur principal', tresorier: 'Trésorier', editeur: 'Éditeur' } as const
+export const METHOD_LABEL = { especes: 'Espèces', virement: 'Virement', mobile_money: 'Mobile money' } as const

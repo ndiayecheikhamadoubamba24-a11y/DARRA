@@ -1,0 +1,14 @@
+# Base PostgreSQL pour le développement : docker compose up -d
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: daara
+      POSTGRES_USER: daara
+      POSTGRES_PASSWORD: daara
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+volumes:
+  pgdata:

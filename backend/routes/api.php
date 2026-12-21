@@ -1,0 +1,70 @@
+<?php
+
+use App\Http\Controllers\Api\Admin;
+use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\Public\SiteController;
+use Illuminate\Support\Facades\Route;
+
+/*
+| Site vitrine public : lecture seule, aucune donnée de membre ou de cotisation.
+*/
+Route::prefix('public')->group(function () {
+    Route::get('settings', [SiteController::class, 'settings']);
+    Route::get('home', [SiteController::class, 'home']);
+    Route::get('posts', [SiteController::class, 'posts']);
+    Route::get('posts/{slug}', [SiteController::class, 'post']);
+    Route::get('albums', [SiteController::class, 'albums']);
+    Route::get('albums/{slug}', [SiteController::class, 'album']);
+    Route::get('videos', [SiteController::class, 'videos']);
+    Route::post('contact', [SiteController::class, 'contact'])->middleware('throttle:5,10');
+});
+
+Route::post('auth/login', [AuthController::class, 'login'])->middleware('throttle:login');
+
+/*
+| Espace d'administration (jeton Sanctum + rôle).
+*/
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('auth/me', [AuthController::class, 'me']);
+    Route::post('auth/logout', [AuthController::class, 'logout']);
+    Route::post('auth/password', [AuthController::class, 'changePassword']);
+
+    Route::prefix('admin')->group(function () {
+        Route::get('dashboard', Admin\DashboardController::class)->middleware('role:tresorier,editeur');
+
+        // Membres et cotisations : administrateur et trésorier
+        Route::middleware('role:tresorier')->group(function () {
+            Route::get('members/{member}/photo', [Admin\MemberController::class, 'photo']);
+            Route::apiResource('members', Admin\MemberController::class);
+            Route::get('contributions', [Admin\ContributionController::class, 'index']);
+            Route::post('contributions', [Admin\ContributionController::class, 'store']);
+            Route::put('contributions/{contribution}', [Admin\ContributionController::class, 'update']);
+            Route::post('contributions/{contribution}/cancel', [Admin\ContributionController::class, 'cancel']);
+            Route::get('contributions/{contribution}/receipt', [Admin\ContributionController::class, 'receipt']);
+            Route::get('export', Admin\ExportController::class);
+        });
+
+        // Publications : administrateur et éditeur
+        Route::middleware('role:editeur')->group(function () {
+            Route::apiResource('posts', Admin\PostController::class);
+            Route::apiResource('albums', Admin\AlbumController::class);
+            Route::post('albums/{album}/photos', [Admin\AlbumController::class, 'upload']);
+            Route::put('photos/{photo}', [Admin\AlbumController::class, 'updatePhoto']);
+            Route::delete('photos/{photo}', [Admin\AlbumController::class, 'destroyPhoto']);
+            Route::apiResource('videos', Admin\VideoController::class)->except('show');
+            Route::get('messages', [Admin\MessageController::class, 'index']);
+            Route::post('messages/{message}/read', [Admin\MessageController::class, 'markRead']);
+            Route::delete('messages/{message}', [Admin\MessageController::class, 'destroy']);
+        });
+
+        // Administration générale : administrateur principal uniquement
+        Route::middleware('role:admin')->group(function () {
+            Route::get('users', [Admin\UserController::class, 'index']);
+            Route::post('users', [Admin\UserController::class, 'store']);
+            Route::put('users/{user}', [Admin\UserController::class, 'update']);
+            Route::get('settings', [Admin\SettingController::class, 'index']);
+            Route::put('settings', [Admin\SettingController::class, 'update']);
+            Route::get('audit', [Admin\AuditLogController::class, 'index']);
+        });
+    });
+});
