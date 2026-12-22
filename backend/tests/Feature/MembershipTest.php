@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Contribution;
 use App\Models\Member;
+use App\Models\MembershipQuestion;
 use App\Models\MembershipRequest;
 use App\Models\User;
 use App\Notifications\MembershipDecision;
@@ -20,9 +21,41 @@ class MembershipTest extends TestCase
     {
         return $over + [
             'first_name' => 'Awa', 'last_name' => 'Sarr', 'email' => 'Awa@Exemple.test', 'phone' => '77 123 45 67',
-            'address' => 'Médina, Dakar', 'motivation' => 'Apprendre.', 'consent' => true,
+            'address' => 'Médina, Dakar', 'answers' => $this->choices(), 'consent' => true,
             'password' => 'secret-awa-1', 'password_confirmation' => 'secret-awa-1',
         ];
+    }
+
+    /** Première réponse de chaque question. */
+    private function choices(): array
+    {
+        return MembershipQuestion::shown()->mapWithKeys(fn ($q) => [$q->id => [$q->options[0]]])->all();
+    }
+
+    public function test_choice_questions(): void
+    {
+        $questions = $this->getJson('/api/public/membership/questions')->assertOk()->assertJsonCount(5)->json();
+        $single = collect($questions)->firstWhere('multiple', false);
+        $multi = collect($questions)->firstWhere('multiple', true);
+
+        $send = fn (array $answers) => $this->postJson('/api/public/membership', $this->form(['answers' => $answers + $this->choices()]));
+        $send([$single['id'] => []])->assertJsonValidationErrors("answers.{$single['id']}");
+        $send([$single['id'] => ['Réponse inventée']])->assertJsonValidationErrors("answers.{$single['id']}");
+        $send([$single['id'] => array_slice($single['options'], 0, 2)])->assertJsonValidationErrors("answers.{$single['id']}");
+        $send([$multi['id'] => array_slice($multi['options'], 0, 2)])->assertCreated();
+
+        // La copie reste intacte quand l'administrateur change ou supprime la question.
+        Sanctum::actingAs(User::factory()->create());
+        $this->putJson("/api/admin/membership-questions/{$multi['id']}", ['options' => ['Seule']])->assertJsonValidationErrors('options');
+        $this->putJson("/api/admin/membership-questions/{$single['id']}", ['visible' => false])->assertOk();
+        $this->deleteJson("/api/admin/membership-questions/{$multi['id']}")->assertNoContent();
+        $this->postJson('/api/admin/membership-questions', ['question' => 'Nouvelle ?', 'options' => ['Oui', 'Non']])->assertCreated();
+        $this->getJson('/api/public/membership/questions')->assertJsonCount(4);
+        $saved = collect($this->getJson('/api/admin/membership-requests')->json('data.0.answers'));
+        $this->assertSame(array_slice($multi['options'], 0, 2), $saved->firstWhere('question', $multi['question'])['answers']);
+
+        Sanctum::actingAs(User::factory()->create(['role' => 'editeur']));
+        $this->getJson('/api/admin/membership-questions')->assertForbidden();
     }
 
     private function pay(Member $m, User $by): Contribution

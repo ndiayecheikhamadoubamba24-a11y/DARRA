@@ -69,7 +69,7 @@ p { margin: 0 0 1em; }
 /* ---------- Formulaires ---------- */
 .field { display: flex; flex-direction: column; gap: 6px; }
 .field > span { font-weight: 600; font-size: .92rem; }
-.field .hint { font-weight: 400; color: var(--muted); font-size: .82rem; }
+.field .hint, .qcm .hint { font-weight: 400; color: var(--muted); font-size: .82rem; }
 .input, select.input, textarea.input { width: 100%; min-height: 46px; padding: 10px 12px; border: 1px solid #c9d5ce; border-radius: 10px;
   font: inherit; background: #fff; color: var(--ink); }
 textarea.input { min-height: 120px; resize: vertical; }
@@ -428,3 +428,13 @@ label.btn { cursor: pointer; }
 .answers { margin: 0 0 16px; }
 .answers dt { font-size: .85rem; color: var(--muted, #5b6b63); }
 .answers dd { margin: 0 0 10px; }
+
+/* QCM du formulaire d'adhésion */
+.qcm { border: 0; margin: 8px 0 10px; padding: 0; min-width: 0; }
+.qcm legend { font-weight: 600; padding: 0; margin-bottom: 8px; }
+.qcm-options { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+.qcm-options label { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 14px; border: 1.5px solid var(--line); border-radius: 10px; cursor: pointer; background: var(--white); }
+.qcm-options label:hover { border-color: var(--green-700); }
+.qcm-options label:has(input:checked) { border-color: var(--green-700); background: var(--green-50); font-weight: 600; }
+.qcm-options label:has(input:focus-visible) { outline: 3px solid var(--gold-500); outline-offset: 2px; }
+.qcm-options input { width: 20px; height: 20px; flex: none; accent-color: var(--green-700); }

@@ -28,6 +28,7 @@ import About from './pages/public/About'
 import Activities from './pages/public/Activities'
 import Join from './pages/public/Join'
 import MySpace from './pages/public/MySpace'
+import Questions from './pages/admin/Questions'
 import Requests from './pages/admin/Requests'
 import Contact from './pages/public/Contact'
 import Home from './pages/public/Home'
@@ -82,6 +83,7 @@ export default function App() {
                 <Route path="bureau" element={<RequireRole roles={['editeur']}><Team /></RequireRole>} />
                 <Route path="messages" element={<RequireRole roles={['editeur']}><Messages /></RequireRole>} />
                 <Route path="adhesions" element={<RequireRole roles={[]}><Requests /></RequireRole>} />
+                <Route path="adhesions/questions" element={<RequireRole roles={[]}><Questions /></RequireRole>} />
                 <Route path="utilisateurs" element={<RequireRole roles={[]}><Users /></RequireRole>} />
                 <Route path="parametres" element={<RequireRole roles={[]}><Settings /></RequireRole>} />
                 <Route path="journal" element={<RequireRole roles={[]}><Audit /></RequireRole>} />

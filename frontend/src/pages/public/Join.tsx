@@ -2,17 +2,42 @@ import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { ErrorBox, Field, fieldError } from '../../components/ui'
 import { api } from '../../lib/api'
-import { useDocumentTitle } from '../../lib/useApi'
+import type { MembershipQuestion } from '../../lib/types'
+import { useApi, useDocumentTitle } from '../../lib/useApi'
 
 const EMPTY = {
-  first_name: '', last_name: '', phone: '', address: '', profession: '', heard_from: '', motivation: '',
+  first_name: '', last_name: '', phone: '', address: '', motivation: '',
   email: '', password: '', password_confirmation: '', website: '',
+}
+
+type Question = Pick<MembershipQuestion, 'id' | 'question' | 'options' | 'multiple' | 'required'>
+
+/** Une question du QCM : on touche une réponse, ou plusieurs si la question le permet. */
+function Choices({ q, value, error, onChange }: { q: Question; value: string[]; error?: string; onChange: (v: string[]) => void }) {
+  const hint = [q.multiple && 'plusieurs réponses possibles', !q.required && 'facultatif'].filter(Boolean).join(', ')
+  return (
+    <fieldset className="qcm">
+      <legend>{q.question} {hint && <em className="hint">· {hint}</em>}</legend>
+      <div className="qcm-options">
+        {q.options.map((o) => (
+          <label key={o}>
+            <input type={q.multiple ? 'checkbox' : 'radio'} name={`q${q.id}`} checked={value.includes(o)} required={q.required && !value.length}
+              onChange={(e) => onChange(!q.multiple ? [o] : e.target.checked ? [...value, o] : value.filter((x) => x !== o))} />
+            <span>{o}</span>
+          </label>
+        ))}
+      </div>
+      {error && <span className="error-text">{error}</span>}
+    </fieldset>
+  )
 }
 
 /** Demande d'adhésion : elle part chez l'administrateur, qui l'accepte ou la refuse. */
 export default function Join() {
   useDocumentTitle('Faire partie du Daara')
   const [form, setForm] = useState(EMPTY)
+  const [answers, setAnswers] = useState<Record<number, string[]>>({})
+  const { data: questions, error: questionsError, reload } = useApi<Question[]>('/public/membership/questions')
   const [consent, setConsent] = useState(false)
   const [error, setError] = useState<unknown>(null)
   const [sent, setSent] = useState(false)
@@ -24,13 +49,16 @@ export default function Join() {
     e.preventDefault()
     setBusy(true)
     setError(null)
+    // On n'envoie que des réponses encore proposées.
+    const current = Object.fromEntries((questions ?? []).map((q) => [q.id, (answers[q.id] ?? []).filter((o) => q.options.includes(o))]))
     try {
-      await api.post('/public/membership', { ...form, consent })
+      await api.post('/public/membership', { ...form, answers: current, consent })
       setForm(EMPTY)
       setSent(true)
       window.scrollTo(0, 0)
     } catch (er) {
       setError(er)
+      reload() // les questions ont pu changer entre-temps
       setTimeout(() => document.querySelector('.error-text, .alert-error')?.scrollIntoView({ block: 'center' }))
     } finally {
       setBusy(false)
@@ -60,7 +88,7 @@ export default function Join() {
             </div>
           ) : (
             <form onSubmit={submit} className="card card-body stack join-form">
-              <ErrorBox error={error} />
+              <ErrorBox error={error ?? questionsError} />
               <h2>Vous</h2>
               <div className="grid-2">
                 <Field label="Prénom" error={err('first_name')}><input className="input" value={form.first_name} onChange={set('first_name')} required maxLength={80} autoComplete="given-name" /></Field>
@@ -68,11 +96,10 @@ export default function Join() {
                 <Field label="Téléphone" hint="WhatsApp si possible" error={err('phone')}><input className="input" type="tel" value={form.phone} onChange={set('phone')} required maxLength={40} autoComplete="tel" placeholder="77 123 45 67" /></Field>
                 <Field label="Quartier et ville" error={err('address')}><input className="input" value={form.address} onChange={set('address')} required maxLength={255} placeholder="Médina, Dakar" /></Field>
               </div>
-              <Field label="Profession ou études" hint="facultatif" error={err('profession')}><input className="input" value={form.profession} onChange={set('profession')} maxLength={120} /></Field>
 
               <h2>Vous et le Daara</h2>
-              <Field label="Comment avez-vous connu le Daara ?" hint="facultatif" error={err('heard_from')}><input className="input" value={form.heard_from} onChange={set('heard_from')} maxLength={160} placeholder="Un ami, un membre, un événement…" /></Field>
-              <Field label="Pourquoi souhaitez-vous rejoindre le Daara ?" error={err('motivation')}><textarea className="input" rows={5} value={form.motivation} onChange={set('motivation')} required maxLength={3000} /></Field>
+              {questions?.map((q) => <Choices key={q.id} q={q} value={answers[q.id] ?? []} error={err(`answers.${q.id}`)} onChange={(v) => setAnswers({ ...answers, [q.id]: v })} />)}
+              <Field label="Voulez-vous ajouter quelque chose ?" hint="facultatif" error={err('motivation')}><textarea className="input" rows={3} value={form.motivation} onChange={set('motivation')} maxLength={3000} /></Field>
 
               <h2>Votre futur compte</h2>
               <p className="muted small">Il s'ouvrira quand votre demande sera acceptée.</p>
@@ -86,7 +113,7 @@ export default function Join() {
               <input className="visually-hidden" tabIndex={-1} autoComplete="off" value={form.website} onChange={set('website')} aria-hidden="true" />
               <label className="checkbox"><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} required /> J'accepte que le Daara garde ces informations pour examiner ma demande et gérer mon adhésion.</label>
               {err('consent') && <span className="error-text">{err('consent')}</span>}
-              <button className="btn btn-lg" disabled={busy}>{busy ? 'Envoi…' : 'Envoyer ma demande'}</button>
+              <button className="btn btn-lg" disabled={busy || !questions}>{busy ? 'Envoi…' : 'Envoyer ma demande'}</button>
               <p className="center small" style={{ margin: 0 }}>Déjà membre avec un compte ? <Link to="/connexion">Se connecter</Link></p>
             </form>
           )}

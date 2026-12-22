@@ -12,7 +12,7 @@ class MembershipRequest extends Model
     public const REFUSED = 'refusee';
 
     protected $fillable = [
-        'first_name', 'last_name', 'email', 'phone', 'address', 'profession', 'heard_from', 'motivation',
+        'first_name', 'last_name', 'email', 'phone', 'address', 'profession', 'heard_from', 'motivation', 'answers',
         'password', 'status', 'decision_note', 'member_id', 'reviewed_by', 'reviewed_at',
     ];
 
@@ -22,7 +22,7 @@ class MembershipRequest extends Model
 
     protected function casts(): array
     {
-        return ['password' => 'hashed', 'reviewed_at' => 'datetime'];
+        return ['password' => 'hashed', 'answers' => 'array', 'reviewed_at' => 'datetime'];
     }
 
     public function getFullNameAttribute(): string

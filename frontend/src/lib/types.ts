@@ -172,3 +172,14 @@ export interface Highlight {
   position: number
   visible: boolean
 }
+
+/** Question à choix du formulaire d'adhésion. */
+export interface MembershipQuestion {
+  id: number
+  question: string
+  options: string[]
+  multiple: boolean
+  required: boolean
+  visible: boolean
+  position: number
+}

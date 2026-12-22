@@ -16,7 +16,7 @@ const ACTIONS: Record<string, string> = {
   changement_mot_de_passe: 'Mot de passe changé',
 }
 const SUBJECTS: Record<string, string> = {
-  Member: 'membre', Contribution: 'paiement', Post: 'publication', Album: 'album', Video: 'vidéo', User: 'compte', MembershipRequest: "demande d'adhésion", Setting: 'paramètres',
+  Member: 'membre', Contribution: 'paiement', Post: 'publication', Album: 'album', Video: 'vidéo', User: 'compte', MembershipQuestion: "question d'adhésion", MembershipRequest: "demande d'adhésion", Setting: 'paramètres',
 }
 
 const show = (v: unknown) => (v === null || v === undefined || v === '' ? '∅' : typeof v === 'object' ? JSON.stringify(v) : String(v))

@@ -3,13 +3,21 @@
 namespace App\Http\Controllers\Api\Public;
 
 use App\Http\Controllers\Controller;
+use App\Models\MembershipQuestion;
 use App\Models\MembershipRequest;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rules\Password;
+use Illuminate\Validation\ValidationException;
 
 class MembershipController extends Controller
 {
+    /** Questions à choix du formulaire. */
+    public function questions()
+    {
+        return MembershipQuestion::shown()->map->only(['id', 'question', 'options', 'multiple', 'required']);
+    }
+
     /**
      * Demande d'adhésion. Aucun compte n'est créé ici : l'administrateur décide.
      * La réponse ne dit jamais si l'adresse a déjà un compte ou une demande en cours.
@@ -27,9 +35,8 @@ class MembershipController extends Controller
             'email' => ['required', 'email', 'max:160'],
             'phone' => ['required', 'string', 'max:40', 'regex:/^(?=(?:\D*\d){8,15}\D*$)[\d\s+().-]+$/'],
             'address' => ['required', 'string', 'max:255'],
-            'profession' => ['nullable', 'string', 'max:120'],
-            'heard_from' => ['nullable', 'string', 'max:160'],
-            'motivation' => ['required', 'string', 'max:3000'],
+            'answers' => ['nullable', 'array'],
+            'motivation' => ['nullable', 'string', 'max:3000'],
             'password' => ['required', 'confirmed', Password::min(8)],
             'consent' => ['accepted'],
         ], [
@@ -40,6 +47,7 @@ class MembershipController extends Controller
             'password.min' => 'Le mot de passe doit avoir au moins 8 caractères.',
             'consent.accepted' => 'Votre accord est nécessaire pour envoyer la demande.',
         ]);
+        $data['answers'] = $this->answers($data['answers'] ?? []);
         unset($data['consent']);
         $data['email'] = strtolower($data['email']);
 
@@ -50,5 +58,31 @@ class MembershipController extends Controller
         }
 
         return response()->json(['ok' => true], 201);
+    }
+
+    /**
+     * Vérifie les réponses ({id de la question: [choix, …]}) et garde le texte des questions avec.
+     *
+     * @return array<int, array{question: string, answers: array<int, string>}>
+     */
+    private function answers(array $given): array
+    {
+        $errors = [];
+        $result = [];
+        foreach (MembershipQuestion::shown() as $q) {
+            $choices = array_values(array_unique(array_filter((array) ($given[$q->id] ?? []), 'is_string')));
+            if (array_diff($choices, $q->options) || (! $q->multiple && count($choices) > 1)) {
+                $errors["answers.{$q->id}"] = ['Choisissez une des réponses proposées.'];
+            } elseif (! $choices && $q->required) {
+                $errors["answers.{$q->id}"] = ['Choisissez une réponse.'];
+            } elseif ($choices) {
+                $result[] = ['question' => $q->question, 'answers' => $choices];
+            }
+        }
+        if ($errors) {
+            throw ValidationException::withMessages($errors);
+        }
+
+        return $result;
     }
 }

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Empty, ErrorBox, Field, Modal, Pager, Spinner, useToast } from '../../components/ui'
 import { api } from '../../lib/api'
@@ -9,7 +9,7 @@ import { useApi, useDocumentTitle } from '../../lib/useApi'
 type Status = 'en_attente' | 'acceptee' | 'refusee'
 interface Req {
   id: number; full_name: string; first_name: string; email: string; phone: string; address: string | null; profession: string | null
-  heard_from: string | null; motivation: string; status: Status; decision_note: string | null; member_id: number | null
+  heard_from: string | null; motivation: string | null; answers: { question: string; answers: string[] }[] | null; status: Status; decision_note: string | null; member_id: number | null
   reviewer?: { id: number; name: string } | null; reviewed_at: string | null; created_at: string
   suggested_ids: number[]; whatsapp_link: string | null
 }
@@ -92,7 +92,11 @@ export default function Requests() {
 
   return (
     <>
-      <div className="page-title"><h1>Demandes d'adhésion</h1></div>
+      <div className="page-title">
+        <h1>Demandes d'adhésion</h1>
+        <span className="spacer" />
+        <Link to="/admin/adhesions/questions" className="btn btn-ghost">Modifier les questions</Link>
+      </div>
       <div className="row" style={{ marginBottom: 16 }}>
         {TABS.map(([s, l]) => <button key={s} className={`btn btn-sm ${s === status ? '' : 'btn-ghost'}`} aria-pressed={s === status} onClick={() => show(s)}>{l}</button>)}
       </div>
@@ -122,7 +126,8 @@ export default function Requests() {
               {r.address && <><dt>Quartier et ville</dt><dd>{r.address}</dd></>}
               {r.profession && <><dt>Profession ou études</dt><dd>{r.profession}</dd></>}
               {r.heard_from && <><dt>A connu le Daara par</dt><dd>{r.heard_from}</dd></>}
-              <dt>Pourquoi rejoindre le Daara</dt><dd className="pre">{r.motivation}</dd>
+              {r.answers?.map((a, i) => <Fragment key={i}><dt>{a.question}</dt><dd>{a.answers.join(' · ')}</dd></Fragment>)}
+              {r.motivation && <><dt>Message</dt><dd className="pre">{r.motivation}</dd></>}
             </dl>
             {r.status === 'en_attente' ? (
               <div className="row">

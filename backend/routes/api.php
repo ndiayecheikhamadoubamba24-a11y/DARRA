@@ -22,6 +22,7 @@ Route::prefix('public')->group(function () {
     Route::get('team', [SiteController::class, 'team']);
     Route::get('highlights', [SiteController::class, 'highlights']);
     Route::get('activities', [SiteController::class, 'activities']);
+    Route::get('membership/questions', [MembershipController::class, 'questions']);
     Route::post('membership', [MembershipController::class, 'store'])->middleware('throttle:5,10,adhesion');
     Route::post('contact', [SiteController::class, 'contact'])->middleware('throttle:5,10');
 });
@@ -81,6 +82,7 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('membership-requests', [Admin\MembershipRequestController::class, 'index']);
             Route::post('membership-requests/{membershipRequest}/accept', [Admin\MembershipRequestController::class, 'accept']);
             Route::post('membership-requests/{membershipRequest}/refuse', [Admin\MembershipRequestController::class, 'refuse']);
+            Route::apiResource('membership-questions', Admin\MembershipQuestionController::class)->except('show');
             Route::get('users', [Admin\UserController::class, 'index']);
             Route::post('users', [Admin\UserController::class, 'store']);
             Route::put('users/{user}', [Admin\UserController::class, 'update']);
