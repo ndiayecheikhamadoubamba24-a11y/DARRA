@@ -33,6 +33,7 @@ export default function AdminLayout() {
     {
       title: 'Publications',
       items: [
+        { to: '/admin/accueil', label: "Sections de l'accueil", icon: '🏠', roles: ['editeur'] },
         { to: '/admin/publications', label: 'Actualités & activités', icon: '📰', roles: ['editeur'] },
         { to: '/admin/albums', label: 'Photos', icon: '🖼', roles: ['editeur'] },
         { to: '/admin/videos', label: 'Vidéos', icon: '🎬', roles: ['editeur'] },

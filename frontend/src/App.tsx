@@ -19,6 +19,7 @@ import Reminders from './pages/admin/Reminders'
 import { PostEdit, PostList } from './pages/admin/Posts'
 import Settings from './pages/admin/Settings'
 import Team from './pages/admin/Team'
+import Highlights from './pages/admin/Highlights'
 import Users from './pages/admin/Users'
 import AdminVideos from './pages/admin/Videos'
 import About from './pages/public/About'
@@ -65,6 +66,7 @@ export default function App() {
                 <Route path="albums" element={<RequireRole roles={['editeur']}><AlbumList /></RequireRole>} />
                 <Route path="albums/:id" element={<RequireRole roles={['editeur']}><AlbumEdit /></RequireRole>} />
                 <Route path="videos" element={<RequireRole roles={['editeur']}><AdminVideos /></RequireRole>} />
+                <Route path="accueil" element={<RequireRole roles={['editeur']}><Highlights /></RequireRole>} />
                 <Route path="bureau" element={<RequireRole roles={['editeur']}><Team /></RequireRole>} />
                 <Route path="messages" element={<RequireRole roles={['editeur']}><Messages /></RequireRole>} />
                 <Route path="utilisateurs" element={<RequireRole roles={[]}><Users /></RequireRole>} />

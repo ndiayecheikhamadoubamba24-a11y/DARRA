@@ -72,4 +72,27 @@ class SiteContentTest extends TestCase
         Sanctum::actingAs(User::factory()->create(['role' => 'editeur']));
         $this->postJson('/api/admin/settings/images', [])->assertForbidden();
     }
+
+    public function test_home_sections_are_managed_and_shown_in_order(): void
+    {
+        Storage::fake('public');
+        Sanctum::actingAs(User::factory()->create(['role' => 'editeur']));
+
+        $a = $this->post('/api/admin/highlights', ['title' => 'Touba', 'body' => 'Texte', 'link_url' => '/activites', 'link_label' => 'Voir',
+            'image' => UploadedFile::fake()->image('a.jpg', 800, 1000)], ['Accept' => 'application/json'])->assertCreated()->json();
+        $this->postJson('/api/admin/highlights', ['title' => 'Cachée', 'visible' => false])->assertCreated();
+        $this->postJson('/api/admin/highlights', ['title' => 'Deuxième'])->assertCreated();
+        $this->postJson('/api/admin/highlights', ['body' => 'sans titre'])->assertUnprocessable();
+
+        $this->app['auth']->forgetGuards();
+        $public = $this->getJson('/api/public/highlights')->assertOk()->json();
+        $this->assertSame(['Touba', 'Deuxième'], array_column($public, 'title'));
+        $this->assertStringContainsString('/storage/highlights/', $public[0]['image_url']);
+        $this->assertArrayNotHasKey('image_path', $public[0]);
+        $this->assertCount(2, $this->getJson('/api/public/home')->json('highlights'));
+
+        Sanctum::actingAs(User::factory()->create(['role' => 'tresorier']));
+        $this->deleteJson('/api/admin/highlights/'.$a['id'])->assertForbidden();
+    }
 }
+

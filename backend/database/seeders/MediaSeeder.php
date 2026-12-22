@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Album;
+use App\Models\Highlight;
 use App\Models\Setting;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Storage;
@@ -28,6 +29,33 @@ class MediaSeeder extends Seeder
         '09-portrait-guide.jpg' => null,
     ];
 
+    /** Sections de l'accueil : [image, surtitre, titre, texte, libellé du lien, lien] — modifiables dans l'administration. */
+    private const HIGHLIGHTS = [
+        ['01-grande-mosquee-touba.jpg', 'Touba, la ville sainte', 'La Grande Mosquée de Touba',
+            "Ses minarets s'élèvent au cœur de Touba, la ville fondée par Cheikh Ahmadou Bamba. Chaque année, des millions de fidèles s'y retrouvent pour le Grand Magal.\n\nPour notre Daara, Touba reste le cœur battant de notre foi et la source de notre engagement.",
+            'Nos activités', '/activites'],
+        ['02-portrait-en-blanc.jpg', 'Notre héritage', 'Une vie de foi et de travail',
+            "L'enseignement de Cheikh Ahmadou Bamba place la foi, le travail bien fait et l'humilité au centre de la vie de chaque disciple.\n\nC'est cet héritage que le Daara fait vivre au quotidien, à Dakar."],
+        ['04-illustration-valeurs.jpg', 'Nos valeurs', 'Xam-xam, liggéey, ndigël',
+            "Le savoir (xam-xam), le travail (liggéey) et le respect du ndigël guident notre chemin, avec le Coran, la Sunna et les khassaïdes.\n\nLa tarbiya, l'éducation spirituelle, nous accompagne de l'enfance à l'âge adulte.",
+            'Qui sommes-nous', '/qui-sommes-nous'],
+        ['06-manuscrit-khassida.jpg', 'Les khassaïdes', 'Des écrits qui nous guident',
+            "Les khassaïdes sont des poèmes de louange et d'enseignement. Ils sont lus et chantés lors de nos rencontres, dans le recueillement et la ferveur.\n\nChaque séance est un moment de partage ouvert à toutes et à tous.",
+            "Voir l'agenda", '/activites'],
+        ['05-regard.jpg', 'Spiritualité', "Le regard tourné vers l'essentiel",
+            "La patience, la sincérité et le recueillement sont au cœur de la voie mouride.\n\nAu Daara, nous prenons le temps de la prière, du dhikr et de la méditation, loin de l'agitation du quotidien."],
+        ['03-deux-portraits.jpg', 'Transmission', 'De génération en génération',
+            "Transmettre aux plus jeunes ce que nous avons reçu : l'apprentissage du Coran, le respect des aînés et le sens de l'effort.\n\nLe Daara accompagne les enfants et les jeunes avec patience et bienveillance."],
+        ['07-guide-assis.jpg', 'Nos guides', 'Le respect et la fidélité',
+            "Notre communauté avance dans la fidélité aux guides de la Mouridiyya et dans le respect de leurs recommandations.\n\nLeur exemple de sérénité et de générosité nous inspire chaque jour."],
+        ['08-guide-souriant.jpg', 'Fraternité', 'Ensemble, dans la joie',
+            "Le Daara, c'est avant tout une famille. Les rencontres, les journées de solidarité et les grandes célébrations nous rassemblent dans la joie.\n\nChacun y trouve sa place et y apporte sa part.",
+            'Nos actualités', '/activites?type=actualite'],
+        ['09-portrait-guide.jpg', 'Rejoignez-nous', 'Le Daara vous ouvre ses portes',
+            "Vous souhaitez participer à nos activités, soutenir le Daara ou simplement en savoir plus ? Nous serons heureux de vous accueillir.\n\nÉcrivez-nous, nous vous répondrons rapidement.",
+            'Nous contacter', '/contact'],
+    ];
+
     public function run(): void
     {
         $disk = Storage::disk('public');
@@ -45,6 +73,16 @@ class MediaSeeder extends Seeder
         }
         if (! Setting::get('about_image_path')) {
             Setting::put(['about_image_path' => $copy('06-manuscrit-khassida.jpg', 'site')]);
+        }
+
+        if (! Highlight::exists()) {
+            foreach (self::HIGHLIGHTS as $i => $h) {
+                Highlight::create([
+                    'eyebrow' => $h[1], 'title' => $h[2], 'body' => $h[3],
+                    'link_label' => $h[4] ?? null, 'link_url' => $h[5] ?? null,
+                    'image_path' => $copy($h[0], 'highlights'), 'position' => $i + 1,
+                ]);
+            }
         }
 
         if (Album::where('slug', self::ALBUM_SLUG)->exists()) {

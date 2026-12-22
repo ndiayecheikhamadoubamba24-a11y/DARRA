@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\Public;
 use App\Http\Controllers\Controller;
 use App\Models\Album;
 use App\Models\ContactMessage;
+use App\Models\Highlight;
 use App\Models\Photo;
 use App\Models\Post;
 use App\Models\Setting;
@@ -30,6 +31,7 @@ class SiteController extends Controller
                 ->where('event_date', '>=', now()->startOfDay())->orderBy('event_date')->limit(3)->get(),
             'albums' => Album::published()->with('cover')->withCount('photos')->latest('event_date')->limit(4)->get(),
             'photos' => $this->photoQuery()->limit(40)->get(),
+            'highlights' => Highlight::where('visible', true)->orderBy('position')->orderBy('id')->get(),
             'videos' => Video::published()->latest('published_at')->limit(4)->get(),
         ];
     }
@@ -46,6 +48,12 @@ class SiteController extends Controller
             ->join('albums', 'albums.id', '=', 'photos.album_id')
             ->orderByDesc('albums.event_date')->orderByDesc('albums.id')->orderBy('photos.position')->orderBy('photos.id')
             ->select('photos.*');
+    }
+
+    /** Sections de l'accueil (image et texte en alternance). */
+    public function highlights()
+    {
+        return Highlight::where('visible', true)->orderBy('position')->orderBy('id')->get();
     }
 
     /** Le bureau du Daara (page « Qui sommes-nous »). */

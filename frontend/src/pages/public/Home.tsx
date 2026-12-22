@@ -1,14 +1,15 @@
 import { Hero3D, Medallion3D } from '../../components/Depth3D'
 import { Link } from 'react-router-dom'
-import PhotoWall, { Carousel3D, Slideshow } from '../../components/PhotoWall'
+import { Carousel3D, Slideshow } from '../../components/PhotoWall'
+import Showcase from '../../components/Showcase'
 import PostCard from '../../components/PostCard'
 import { Spinner } from '../../components/ui'
 import VideoCard from '../../components/VideoCard'
 import { useSetting } from '../../lib/settings'
-import type { Album, Photo, Post, Video } from '../../lib/types'
+import type { Album, Highlight, Photo, Post, Video } from '../../lib/types'
 import { useApi, useDocumentTitle } from '../../lib/useApi'
 
-interface HomeData { news: Post[]; upcoming: Post[]; albums: Album[]; photos: Photo[]; videos: Video[] }
+interface HomeData { news: Post[]; upcoming: Post[]; albums: Album[]; photos: Photo[]; videos: Video[]; highlights: Highlight[] }
 
 export default function Home() {
   useDocumentTitle('')
@@ -42,17 +43,7 @@ export default function Home() {
 
       {loading && <Spinner />}
 
-      {photos.length > 0 && (
-        <section className="section">
-          <div className="container">
-            <div className="section-head">
-              <div><div className="eyebrow">Galerie</div><h2>En images</h2></div>
-              <Link to="/photos" className="btn btn-ghost btn-sm">Toutes les photos →</Link>
-            </div>
-            <PhotoWall photos={photos} />
-          </div>
-        </section>
-      )}
+      {data && <Showcase items={data.highlights ?? []} />}
 
       {data && data.upcoming.length > 0 && (
         <section className="section section-alt">

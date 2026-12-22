@@ -155,3 +155,15 @@ export interface TeamMember {
   position: number
   visible: boolean
 }
+
+export interface Highlight {
+  id: number
+  eyebrow: string | null
+  title: string
+  body: string | null
+  image_url: string | null
+  link_label: string | null
+  link_url: string | null
+  position: number
+  visible: boolean
+}

@@ -71,8 +71,8 @@ export function Hero3D({ className, style, children }: { className: string; styl
   )
 }
 
-const TILT = '.post-card, .team-card, .value-item, .video-card, .stat-3d'
-const REVEAL = '.cards > *, .team > *, .gallery > *, .grid-2 > *, .grid-3 > *, .values > *, .section-head, .prose'
+const TILT = '.feature-media, .post-card, .team-card, .value-item, .video-card, .stat-3d'
+const REVEAL = '.feature-media, .feature-text, .cards > *, .team > *, .gallery > *, .grid-2 > *, .grid-3 > *, .values > *, .section-head, .prose'
 
 /**
  * Effets 3D du site vitrine :

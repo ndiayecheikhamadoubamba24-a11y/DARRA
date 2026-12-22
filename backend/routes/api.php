@@ -18,6 +18,7 @@ Route::prefix('public')->group(function () {
     Route::get('albums/{slug}', [SiteController::class, 'album']);
     Route::get('videos', [SiteController::class, 'videos']);
     Route::get('team', [SiteController::class, 'team']);
+    Route::get('highlights', [SiteController::class, 'highlights']);
     Route::post('contact', [SiteController::class, 'contact'])->middleware('throttle:5,10');
 });
 
@@ -59,6 +60,7 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::delete('photos/{photo}', [Admin\AlbumController::class, 'destroyPhoto']);
             Route::apiResource('videos', Admin\VideoController::class)->except('show');
             Route::apiResource('team', Admin\TeamController::class)->except('show');
+            Route::apiResource('highlights', Admin\HighlightController::class)->except('show');
             Route::get('messages', [Admin\MessageController::class, 'index']);
             Route::post('messages/{message}/read', [Admin\MessageController::class, 'markRead']);
             Route::delete('messages/{message}', [Admin\MessageController::class, 'destroy']);
