@@ -27,7 +27,7 @@ class WhatsApp
 
     /**
      * Numéro au format international sans « + » (ex. 34612345678), ou null s'il est inutilisable.
-     * Un numéro sans indicatif reçoit l'indicatif par défaut (34 = Espagne).
+     * Un numéro sans indicatif reçoit l'indicatif par défaut (221 = Sénégal).
      */
     public static function normalizePhone(?string $phone): ?string
     {
@@ -42,7 +42,7 @@ class WhatsApp
         } elseif (str_starts_with($digits, '00')) {
             $digits = substr($digits, 2);
         } else {
-            $cc = preg_replace('/\D+/', '', (string) Setting::get('phone_country_code', '34')) ?: '34';
+            $cc = preg_replace('/\D+/', '', (string) Setting::get('phone_country_code', '221')) ?: '221';
             if (! str_starts_with($digits, $cc) || strlen($digits) <= 9) {
                 $digits = $cc.ltrim($digits, '0');
             }

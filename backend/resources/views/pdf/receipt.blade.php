@@ -25,7 +25,7 @@
     @if($logo)<td width="64"><img src="{{ $logo }}" width="56" height="56"></td>@endif
     <td>
       <div class="name">{{ $settings['site_name'] ?? 'Daara Touba Tenerife' }}</div>
-      <div class="muted">{{ $settings['contact_address'] ?? 'Tenerife, Îles Canaries, Espagne' }}</div>
+      <div class="muted">{{ $settings['contact_address'] ?? 'Dakar, Sénégal' }}</div>
       <div class="muted">{{ collect([$settings['contact_phone'] ?? null, $settings['contact_email'] ?? null])->filter()->join(' · ') }}</div>
     </td>
     <td align="right">

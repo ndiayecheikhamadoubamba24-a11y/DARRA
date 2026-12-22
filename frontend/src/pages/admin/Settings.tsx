@@ -13,7 +13,7 @@ const GROUPS: { title: string; fields: [string, string, ('text' | 'area' | 'numb
     fields: [
       ['reminder_template', 'Message de rappel', 'area', 'variables : {prenom} {nom} {periode} {montant} {daara}'],
       ['reminder_day', 'Jour du mois pour l\'envoi automatique', 'number', 'de 1 à 28'],
-      ['phone_country_code', 'Indicatif par défaut', 'text', '34 = Espagne, utilisé si le numéro n\'a pas d\'indicatif'],
+      ['phone_country_code', 'Indicatif par défaut', 'text', '221 = Sénégal, utilisé si le numéro n\'a pas d\'indicatif'],
       ['reminder_auto', 'Envoi automatique', 'toggle', 'nécessite l\'API WhatsApp Cloud configurée sur le serveur'],
     ],
   },

@@ -178,7 +178,7 @@ const money = (n: number) => fmtMoney(n, db.settings.currency || 'FCFA')
 function normalizePhone(p: string | null) {
   if (!p) return null
   let d = p.replace(/\D/g, '')
-  if (!p.trim().startsWith('+')) d = d.startsWith('00') ? d.slice(2) : (db.settings.phone_country_code || '34') + d.replace(/^0+/, '')
+  if (!p.trim().startsWith('+')) d = d.startsWith('00') ? d.slice(2) : (db.settings.phone_country_code || '221') + d.replace(/^0+/, '')
   return d.length >= 8 && d.length <= 15 ? d : null
 }
 function reminderCandidates(period: string) {

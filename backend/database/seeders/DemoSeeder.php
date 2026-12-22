@@ -34,7 +34,7 @@ class DemoSeeder extends Seeder
         foreach ($names as $i => [$first, $last]) {
             $member = Member::firstOrCreate(
                 ['first_name' => $first, 'last_name' => $last],
-                ['phone' => '+34 6'.str_pad((string) (10000000 + $i * 731), 8, '0', STR_PAD_LEFT), 'address' => 'Santa Cruz de Tenerife',
+                ['phone' => sprintf('+221 77 %03d %02d %02d', (100 + $i * 37) % 1000, (20 + $i * 3) % 100, (30 + $i) % 100), 'address' => 'Médina, Dakar',
                     'joined_at' => now()->subMonths(14 - $i % 5)->startOfMonth(), 'active' => $i !== 11]
             );
             if ($member->contributions()->exists()) {
@@ -61,15 +61,15 @@ class DemoSeeder extends Seeder
                 'published_at' => now()->subDays(2), 'author_id' => $admin->id]);
             Post::create(['type' => 'activite', 'title' => 'Récital du Coran et des Khassaïdes', 'slug' => 'recital-khassaides',
                 'excerpt' => 'Rencontre mensuelle de la communauté.', 'body' => 'Tous les membres et sympathisants sont les bienvenus.',
-                'event_date' => now()->addDays(10)->setTime(17, 0), 'location' => 'Santa Cruz de Tenerife',
+                'event_date' => now()->addDays(10)->setTime(17, 0), 'location' => 'Médina, Dakar',
                 'published_at' => now()->subDay(), 'author_id' => $admin->id]);
             Post::create(['type' => 'activite', 'title' => 'Journée de solidarité', 'slug' => 'journee-solidarite',
                 'excerpt' => 'Collecte et distribution de repas.', 'body' => 'Merci à tous les bénévoles.',
-                'event_date' => now()->subDays(20)->setTime(10, 0), 'location' => 'La Laguna',
+                'event_date' => now()->subDays(20)->setTime(10, 0), 'location' => 'Parcelles Assainies, Dakar',
                 'published_at' => now()->subDays(25), 'author_id' => $admin->id]);
         }
         if (! Album::exists()) {
-            Album::create(['title' => 'Magal de Touba', 'slug' => 'magal-de-touba', 'description' => 'Célébration à Tenerife.',
+            Album::create(['title' => 'Magal de Touba', 'slug' => 'magal-de-touba', 'description' => 'Célébration à Dakar.',
                 'event_date' => now()->subMonths(2), 'published_at' => now()->subMonths(2)]);
         }
         if (! Video::exists()) {

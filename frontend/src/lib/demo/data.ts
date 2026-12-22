@@ -39,7 +39,7 @@ export function buildDemoDb() {
     const joined = monthsAgo(14 - (i % 6))
     members.push({
       id: i + 1, first_name: first, last_name: last, full_name: `${first} ${last}`,
-      phone: `+34 600 ${pad(10 + i)} ${pad(20 + i * 3)} ${pad(30 + i)}`, address: i % 2 ? 'La Laguna, Tenerife' : 'Santa Cruz de Tenerife',
+      phone: `+221 77 ${String(100 + i * 37).slice(-3)} ${pad(20 + i * 3)} ${pad(30 + i)}`, address: ['Médina, Dakar', 'Parcelles Assainies, Dakar', 'Grand Yoff, Dakar', 'Pikine'][i % 4],
       joined_at: ymd(joined), active: i !== 11, reminders_enabled: i !== 9, notes: null, has_photo: false,
     })
     const late = i % 4 === 3 ? 2 : i === 12 ? 1 : 0
@@ -61,10 +61,10 @@ export function buildDemoDb() {
 
   const posts = [
     { id: 1, type: 'actualite', title: 'Notre Daara a désormais sa maison numérique', slug: 'lancement-du-site', excerpt: 'Actualités, activités, photos et vidéos : tout le Daara Touba Tenerife au même endroit.', body: "Le Daara Touba Tenerife lance aujourd'hui sa plateforme en ligne.\n\nVous y trouverez nos actualités, l'agenda de nos activités, les albums photos de nos événements et nos vidéos.\n\nLes responsables disposent aussi d'un espace privé pour suivre les cotisations de chaque membre en toute transparence.", event_date: null, location: null, cover_url: null, published_at: addDays(-2).toISOString() },
-    { id: 2, type: 'activite', title: 'Récital du Coran et des Khassaïdes', slug: 'recital-khassaides', excerpt: 'Notre rencontre mensuelle de lecture et de chants religieux.', body: "Tous les membres et sympathisants sont les bienvenus.\n\nUn repas sera partagé à la fin de la rencontre.", event_date: addDays(10, 17).toISOString(), location: 'Santa Cruz de Tenerife', cover_url: null, published_at: addDays(-1).toISOString() },
-    { id: 3, type: 'activite', title: 'Journée de célébration de Kazu Rajab', slug: 'kazu-rajab', excerpt: 'Une journée de prières, de conférences et de partage.', body: "Programme : lecture du Coran le matin, conférence l'après-midi, repas en commun le soir.\n\nMerci de confirmer votre présence auprès des responsables.", event_date: addDays(26, 10).toISOString(), location: 'La Laguna, Tenerife', cover_url: null, published_at: addDays(-3).toISOString() },
-    { id: 4, type: 'activite', title: 'Journée de solidarité', slug: 'journee-solidarite', excerpt: 'Collecte et distribution de repas aux personnes dans le besoin.', body: 'Merci aux nombreux bénévoles qui ont rendu cette journée possible. Plus de 150 repas ont été distribués.', event_date: addDays(-20, 10).toISOString(), location: 'Santa Cruz de Tenerife', cover_url: null, published_at: addDays(-25).toISOString() },
-    { id: 5, type: 'activite', title: 'Grand Magal de Touba à Tenerife', slug: 'magal-tenerife', excerpt: 'La communauté réunie pour commémorer le départ en exil de Cheikh Ahmadou Bamba.', body: 'Une journée de recueillement et de fraternité, qui a rassemblé des fidèles venus de toutes les îles Canaries.', event_date: addDays(-62, 9).toISOString(), location: 'Santa Cruz de Tenerife', cover_url: null, published_at: addDays(-70).toISOString() },
+    { id: 2, type: 'activite', title: 'Récital du Coran et des Khassaïdes', slug: 'recital-khassaides', excerpt: 'Notre rencontre mensuelle de lecture et de chants religieux.', body: "Tous les membres et sympathisants sont les bienvenus.\n\nUn repas sera partagé à la fin de la rencontre.", event_date: addDays(10, 17).toISOString(), location: 'Dakar', cover_url: null, published_at: addDays(-1).toISOString() },
+    { id: 3, type: 'activite', title: 'Journée de célébration de Kazu Rajab', slug: 'kazu-rajab', excerpt: 'Une journée de prières, de conférences et de partage.', body: "Programme : lecture du Coran le matin, conférence l'après-midi, repas en commun le soir.\n\nMerci de confirmer votre présence auprès des responsables.", event_date: addDays(26, 10).toISOString(), location: 'Médina, Dakar', cover_url: null, published_at: addDays(-3).toISOString() },
+    { id: 4, type: 'activite', title: 'Journée de solidarité', slug: 'journee-solidarite', excerpt: 'Collecte et distribution de repas aux personnes dans le besoin.', body: 'Merci aux nombreux bénévoles qui ont rendu cette journée possible. Plus de 150 repas ont été distribués.', event_date: addDays(-20, 10).toISOString(), location: 'Dakar', cover_url: null, published_at: addDays(-25).toISOString() },
+    { id: 5, type: 'activite', title: 'Grand Magal de Touba', slug: 'grand-magal', excerpt: 'La communauté réunie pour commémorer le départ en exil de Cheikh Ahmadou Bamba.', body: 'Une journée de recueillement et de fraternité, qui a rassemblé des fidèles venus de tout Dakar et de sa banlieue.', event_date: addDays(-62, 9).toISOString(), location: 'Dakar', cover_url: null, published_at: addDays(-70).toISOString() },
     { id: 6, type: 'actualite', title: 'Bilan de la collecte pour la rénovation', slug: 'bilan-collecte', excerpt: 'Grâce à vous, l\'objectif est presque atteint.', body: 'Les dons et cotisations ont permis de financer la plus grande partie des travaux de notre lieu de rencontre. Jërëjëf à toutes et à tous.', event_date: null, location: null, cover_url: null, published_at: addDays(-15).toISOString() },
     { id: 7, type: 'actualite', title: 'Brouillon : programme du prochain trimestre', slug: 'brouillon-programme', excerpt: 'Exemple de brouillon (invisible sur le site public).', body: '', event_date: null, location: null, cover_url: null, published_at: null },
   ].map((p) => ({ ...p, author: { id: 3, name: 'Éditeur (démo)' } }))
@@ -83,18 +83,18 @@ export function buildDemoDb() {
 
   const settings: Record<string, string> = {
     site_name: 'Daara Touba Tenerife',
-    tagline: 'Îles Canaries, Espagne',
+    tagline: 'Dakar, Sénégal',
     welcome_title: 'Bienvenue au Daara Touba Tenerife',
-    welcome_text: "Une communauté unie autour de la foi, du savoir et de l'entraide, au cœur de Tenerife.",
-    about_history: "Le Daara Touba Tenerife rassemble les fidèles de la communauté mouride installés à Tenerife, aux Îles Canaries.\n\nFondé par des fidèles venus du Sénégal, le Daara perpétue à Tenerife l'enseignement de Cheikh Ahmadou Bamba : la foi, le travail et la solidarité.",
+    welcome_text: "Une communauté unie autour de la foi, du savoir et de l'entraide, au cœur de Dakar.",
+    about_history: "Le Daara Touba Tenerife rassemble les fidèles de la communauté mouride installés à Tenerife, aux Îles Canaries.\n\nLe Daara perpétue à Dakar l'enseignement de Cheikh Ahmadou Bamba : la foi, le travail et la solidarité.",
     about_values: 'Foi et spiritualité\nTravail et dignité\nSolidarité et entraide\nTransmission du savoir',
     about_mission: 'Réunir la communauté, transmettre les enseignements, organiser les activités religieuses et culturelles, et soutenir chacun de ses membres.',
     about_organization: 'Le Daara est animé par un bureau : un responsable principal, un trésorier chargé des cotisations et une équipe chargée de la communication.',
-    contact_phone: '', contact_email: 'contact@example.org', contact_whatsapp: '', contact_address: 'Tenerife, Îles Canaries, Espagne',
-    map_query: 'Santa Cruz de Tenerife, España', facebook_url: '', youtube_url: '', instagram_url: '', tiktok_url: '',
+    contact_phone: '', contact_email: 'contact@example.org', contact_whatsapp: '', contact_address: 'Dakar, Sénégal',
+    map_query: 'Dakar, Sénégal', facebook_url: '', youtube_url: '', instagram_url: '', tiktok_url: '',
     monthly_fee: '0', currency: 'FCFA',
     reminder_template: "Assalamou alaykoum {prenom},\n\nPetit rappel du {daara} : votre cotisation de {periode} n'a pas encore été enregistrée.\n\nSi vous avez déjà payé, merci de ne pas tenir compte de ce message. Jërëjëf !",
-    reminder_auto: '1', reminder_day: '10', phone_country_code: '34',
+    reminder_auto: '1', reminder_day: '10', phone_country_code: '221',
   }
 
   const audit = [

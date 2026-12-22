@@ -3,7 +3,7 @@ import type { Video } from '../lib/types'
 
 export default function VideoCard({ video }: { video: Video }) {
   return (
-    <article className="card" style={{ overflow: 'hidden' }}>
+    <article className="card video-card" style={{ overflow: 'hidden' }}>
       <div className="video-frame">
         {video.youtube_id ? (
           <iframe

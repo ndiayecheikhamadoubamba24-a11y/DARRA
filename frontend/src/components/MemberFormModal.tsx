@@ -57,7 +57,7 @@ export default function MemberFormModal({ member, onClose, onSaved }: { member?:
             <input className="input" value={form.last_name} onChange={set('last_name')} required />
           </Field>
           <Field label="Téléphone" error={fieldError(error, 'phone')}>
-            <input className="input" type="tel" value={form.phone} onChange={set('phone')} placeholder="+34 6…" />
+            <input className="input" type="tel" value={form.phone} onChange={set('phone')} placeholder="+221 77 …" />
           </Field>
           <Field label="Date d'inscription" error={fieldError(error, 'joined_at')}>
             <input className="input" type="date" value={form.joined_at} onChange={set('joined_at')} required />

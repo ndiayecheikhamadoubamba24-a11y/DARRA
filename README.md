@@ -37,7 +37,7 @@ Plateforme web du Daara Touba Tenerife (Îles Canaries, Espagne), conforme au ca
 - **Mode automatique** (API WhatsApp Cloud de Meta) : envoi groupé en un clic, et envoi **mensuel automatique**
   le jour choisi (une seule relance automatique par membre et par mois).
 - Consentement : chaque membre peut refuser les rappels (case dans sa fiche). Les membres sans numéro valide sont signalés.
-- Message, jour d'envoi et indicatif par défaut (34 = Espagne) se règlent dans **Paramètres**.
+- Message, jour d'envoi et indicatif par défaut (221 = Sénégal) se règlent dans **Paramètres**.
 - Historique complet des rappels (date, mode, statut, erreur éventuelle, auteur).
 
 ### Publications

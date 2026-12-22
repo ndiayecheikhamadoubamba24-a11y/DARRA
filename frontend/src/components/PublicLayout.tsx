@@ -1,3 +1,4 @@
+import { useDepthEffects } from './Depth3D'
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { Logo, useSetting, useSettings } from '../lib/settings'
@@ -13,10 +14,11 @@ const LINKS = [
 ]
 
 export default function PublicLayout() {
+  useDepthEffects()
   const [open, setOpen] = useState(false)
   const { pathname } = useLocation()
   const name = useSetting('site_name', 'Daara Touba Tenerife')
-  const tagline = useSetting('tagline', 'Îles Canaries, Espagne')
+  const tagline = useSetting('tagline', 'Dakar, Sénégal')
   const phone = useSetting('contact_phone')
   const email = useSetting('contact_email')
   const address = useSetting('contact_address')

@@ -11,7 +11,7 @@ class MemberFactory extends Factory
         return [
             'first_name' => fake()->firstName(),
             'last_name' => fake()->lastName(),
-            'phone' => '+34'.fake()->numerify('6########'),
+            'phone' => '+22177'.fake()->numerify('#######'),
             'address' => fake()->city(),
             'joined_at' => now()->subYear()->startOfMonth(),
             'active' => true,

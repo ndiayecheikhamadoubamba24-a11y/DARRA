@@ -1,3 +1,4 @@
+import { Hero3D, Medallion3D } from '../../components/Depth3D'
 import { Link } from 'react-router-dom'
 import PostCard from '../../components/PostCard'
 import { Spinner } from '../../components/ui'
@@ -14,12 +15,12 @@ export default function Home() {
   const { data, loading } = useApi<HomeData>('/public/home')
   const title = useSetting('welcome_title', 'Bienvenue au Daara Touba Tenerife')
   const text = useSetting('welcome_text', "Une communauté unie autour de la foi, du savoir et de l'entraide.")
-  const tagline = useSetting('tagline', 'Îles Canaries, Espagne')
+  const tagline = useSetting('tagline', 'Dakar, Sénégal')
   const heroImage = useSetting('hero_image_url')
 
   return (
     <>
-      <section className={`hero ${heroImage ? 'hero-photo' : ''}`} style={heroImage ? { backgroundImage: `linear-gradient(100deg, rgb(8 59 39 / 92%) 0%, rgb(8 59 39 / 70%) 55%, rgb(8 59 39 / 35%) 100%), url("${heroImage}")` } : undefined}>
+      <Hero3D className={`hero ${heroImage ? 'hero-photo' : ''}`} style={heroImage ? { backgroundImage: `linear-gradient(100deg, rgb(8 59 39 / 92%) 0%, rgb(8 59 39 / 70%) 55%, rgb(8 59 39 / 35%) 100%), url("${heroImage}")` } : undefined}>
         <div className="container">
           <div>
             <div className="arabic" lang="ar" dir="rtl">دار طوبا طنريف</div>
@@ -32,9 +33,9 @@ export default function Home() {
               <Link to="/qui-sommes-nous" className="btn btn-lg" style={{ background: 'rgb(255 255 255 / 12%)' }}>Découvrir le Daara</Link>
             </div>
           </div>
-          <Logo className="logo-big" alt="Logo du Daara Touba Tenerife" width={260} height={260} />
+          <Medallion3D alt="Logo du Daara Touba Tenerife" />
         </div>
-      </section>
+      </Hero3D>
 
       {loading && <Spinner />}
 

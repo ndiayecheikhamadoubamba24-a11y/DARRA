@@ -33,9 +33,9 @@ class DatabaseSeeder extends Seeder
 
         $defaults = [
             'site_name' => 'Daara Touba Tenerife',
-            'tagline' => 'Îles Canaries, Espagne',
+            'tagline' => 'Dakar, Sénégal',
             'welcome_title' => 'Bienvenue au Daara Touba Tenerife',
-            'welcome_text' => "Une communauté unie autour de la foi, du savoir et de l'entraide, au cœur de Tenerife.",
+            'welcome_text' => "Une communauté unie autour de la foi, du savoir et de l'entraide, au cœur de Dakar.",
             'about_history' => "Le Daara Touba Tenerife rassemble les fidèles de la communauté mouride installés à Tenerife, aux Îles Canaries.\n\nCe texte peut être modifié depuis l'espace d'administration, rubrique Paramètres.",
             'about_values' => "Foi et spiritualité\nTravail et dignité\nSolidarité et entraide\nTransmission du savoir",
             'about_mission' => "Réunir la communauté, transmettre les enseignements, organiser les activités religieuses et culturelles, et soutenir chacun de ses membres.",
@@ -43,14 +43,14 @@ class DatabaseSeeder extends Seeder
             'contact_phone' => '',
             'contact_email' => '',
             'contact_whatsapp' => '',
-            'contact_address' => 'Tenerife, Îles Canaries, Espagne',
-            'map_query' => 'Tenerife, Islas Canarias, España',
+            'contact_address' => 'Dakar, Sénégal',
+            'map_query' => 'Dakar, Sénégal',
             'monthly_fee' => '0',
             'currency' => 'FCFA',
             'reminder_template' => "Assalamou alaykoum {prenom},\n\nPetit rappel du {daara} : votre cotisation de {periode} n'a pas encore été enregistrée.\n\nSi vous avez déjà payé, merci de ne pas tenir compte de ce message. Jërëjëf !",
             'reminder_auto' => '0',
             'reminder_day' => '10',
-            'phone_country_code' => '34',
+            'phone_country_code' => '221',
         ];
 
         foreach ($defaults as $key => $value) {
