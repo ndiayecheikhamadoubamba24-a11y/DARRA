@@ -7,18 +7,19 @@ use App\Models\AuditLog;
 use App\Models\Highlight;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 
 class HighlightController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        return Highlight::orderBy('position')->orderBy('id')->get();
+        return Highlight::where('placement', $request->query('placement', 'section'))->orderBy('position')->orderBy('id')->get();
     }
 
     public function store(Request $request)
     {
         $data = $this->validated($request);
-        $data['position'] ??= (int) Highlight::max('position') + 1;
+        $data['position'] ??= (int) Highlight::where('placement', $data['placement'] ?? 'section')->max('position') + 1;
         $highlight = Highlight::create($data);
         $this->storeImage($request, $highlight);
         AuditLog::record('creation', $highlight, ['titre' => $highlight->title]);
@@ -55,6 +56,8 @@ class HighlightController extends Controller
     {
         $req = $partial ? 'sometimes' : 'required';
         $data = $request->validate([
+            'placement' => ['sometimes', Rule::in(Highlight::PLACEMENTS)],
+            'icon' => ['nullable', Rule::in(Highlight::ICONS)],
             'eyebrow' => ['nullable', 'string', 'max:80'],
             'title' => [$req, 'string', 'max:160'],
             'body' => ['nullable', 'string', 'max:3000'],

@@ -34,7 +34,10 @@ class DatabaseSeeder extends Seeder
         $defaults = [
             'site_name' => 'Daara Touba Tenerife',
             'tagline' => 'Dakar, Sénégal',
-            'welcome_title' => 'Bienvenue au Daara Touba Tenerife',
+            'slogan' => 'Apprendre • Partager • Bâtir ensemble',
+            'welcome_title' => 'Daara Touba Tenerife',
+            'hero_quote' => 'Ensemble pour une communauté éduquée, unie et solidaire',
+            'home_quote' => 'La connaissance est une lumière qui guide vers le bien.',
             'welcome_text' => "Une communauté unie autour de la foi, du savoir et de l'entraide, au cœur de Dakar.",
             'about_history' => "Le Daara Touba Tenerife rassemble à Dakar les fidèles de la communauté mouride autour de l'enseignement de Cheikh Ahmadou Bamba : la foi, le travail et la solidarité.
 

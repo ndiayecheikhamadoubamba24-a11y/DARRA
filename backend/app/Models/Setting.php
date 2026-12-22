@@ -14,7 +14,7 @@ class Setting extends Model
 
     /** Paramètres visibles sur le site public. */
     public const PUBLIC_KEYS = [
-        'currency', 'site_name', 'tagline', 'welcome_title', 'welcome_text', 'about_history', 'about_values',
+        'currency', 'site_name', 'tagline', 'slogan', 'welcome_title', 'welcome_text', 'hero_quote', 'home_quote', 'about_history', 'about_values',
         'about_mission', 'about_organization', 'contact_phone', 'contact_email', 'contact_address',
         'contact_whatsapp', 'map_query', 'facebook_url', 'youtube_url', 'instagram_url', 'tiktok_url',
     ];

@@ -33,7 +33,7 @@ class MediaSeeder extends Seeder
     private const HIGHLIGHTS = [
         ['01-grande-mosquee-touba.jpg', 'Touba, la ville sainte', 'La Grande Mosquée de Touba',
             "Ses minarets s'élèvent au cœur de Touba, la ville fondée par Cheikh Ahmadou Bamba. Chaque année, des millions de fidèles s'y retrouvent pour le Grand Magal.\n\nPour notre Daara, Touba reste le cœur battant de notre foi et la source de notre engagement.",
-            'Nos activités', '/activites'],
+            'Nos activités', '/nos-activites'],
         ['02-portrait-en-blanc.jpg', 'Notre héritage', 'Une vie de foi et de travail',
             "L'enseignement de Cheikh Ahmadou Bamba place la foi, le travail bien fait et l'humilité au centre de la vie de chaque disciple.\n\nC'est cet héritage que le Daara fait vivre au quotidien, à Dakar."],
         ['04-illustration-valeurs.jpg', 'Nos valeurs', 'Xam-xam, liggéey, ndigël',
@@ -56,6 +56,25 @@ class MediaSeeder extends Seeder
             'Nous contacter', '/contact'],
     ];
 
+    /** Nos activités : [dessin, titre, phrase courte, texte, libellé du lien, lien] — modifiables dans l'administration. */
+    private const ACTIVITIES = [
+        ['coran', 'Enseignement coranique', 'Apprendre le Coran et ses valeurs',
+            "L'apprentissage du Coran est au cœur du Daara. Les enfants comme les adultes avancent à leur rythme : lecture, mémorisation et compréhension.\n\nCet enseignement transmet aussi le respect, la patience et le goût de l'effort.",
+            'Se renseigner', '/contact'],
+        ['causerie', 'Causeries et conférences', "S'informer et échanger",
+            "Les causeries réunissent la communauté autour d'un thème : la foi au quotidien, la famille, le travail, l'enseignement de Cheikh Ahmadou Bamba.\n\nChacun peut écouter, poser ses questions et partager son expérience.",
+            "Voir l'agenda", '/activites'],
+        ['social', 'Actions sociales', 'Solidarité et entraide',
+            "Personne ne doit rester seul face aux difficultés. Le Daara encourage l'entraide entre ses membres et le soutien aux familles qui en ont besoin.",
+            'Participer', '/contact'],
+        ['jeunesse', 'Activités jeunesse', 'Former et accompagner',
+            "Les jeunes sont l'avenir du Daara. Nous les accompagnons dans leur éducation, leur vie spirituelle et leur engagement au service des autres.",
+            'Se renseigner', '/contact'],
+        ['sport', 'Activités sportives', 'Se divertir sainement',
+            "Le sport rassemble petits et grands. Il apprend l'esprit d'équipe, le respect et le dépassement de soi, dans la bonne humeur.",
+            "Voir l'agenda", '/activites'],
+    ];
+
     public function run(): void
     {
         $disk = Storage::disk('public');
@@ -75,7 +94,16 @@ class MediaSeeder extends Seeder
             Setting::put(['about_image_path' => $copy('06-manuscrit-khassida.jpg', 'site')]);
         }
 
-        if (! Highlight::exists()) {
+        if (! Highlight::where('placement', 'activity')->exists()) {
+            foreach (self::ACTIVITIES as $i => [$icon, $title, $short, $body, $label, $link]) {
+                Highlight::create([
+                    'placement' => 'activity', 'icon' => $icon, 'title' => $title, 'eyebrow' => $short, 'body' => $body,
+                    'link_label' => $label, 'link_url' => $link, 'position' => $i + 1,
+                ]);
+            }
+        }
+
+        if (! Highlight::where('placement', 'section')->exists()) {
             foreach (self::HIGHLIGHTS as $i => $h) {
                 Highlight::create([
                     'eyebrow' => $h[1], 'title' => $h[2], 'body' => $h[3],

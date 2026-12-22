@@ -1,30 +1,10 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, type RefObject } from 'react'
 import { useLocation } from 'react-router-dom'
-import { useSetting } from '../lib/settings'
 
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-/** Médaillon du logo en relief : face avant, tranche dorée et face arrière, qui tourne lentement. */
-export function Medallion3D({ alt }: { alt: string }) {
-  const src = useSetting('logo_url', '/logo.png')
-  return (
-    <div className="medallion-stage" aria-hidden={false}>
-      <div className="medallion">
-        {Array.from({ length: 14 }, (_, i) => (
-          <span key={i} className="medallion-edge" style={{ transform: `translateZ(${-i - 1}px)` }} />
-        ))}
-        <img className="medallion-face front" src={src} alt={alt} />
-        <img className="medallion-face back" src={src} alt="" />
-      </div>
-      <div className="medallion-shadow" />
-    </div>
-  )
-}
-
-/** Bandeau d'accueil en 3D : suit la souris (ou l'inclinaison du téléphone) avec des formes à plusieurs profondeurs. */
-export function Hero3D({ className, style, children }: { className: string; style?: React.CSSProperties; children: ReactNode }) {
-  const ref = useRef<HTMLElement>(null)
-
+/** Bandeau d'accueil : donne la position de la souris (ou l'inclinaison du téléphone) aux couches en relief. */
+export function useHeroDepth(ref: RefObject<HTMLElement | null>) {
   useEffect(() => {
     const el = ref.current
     if (!el || reducedMotion()) return
@@ -54,25 +34,11 @@ export function Hero3D({ className, style, children }: { className: string; styl
       el.removeEventListener('pointerleave', onLeave)
       window.removeEventListener('deviceorientation', onTilt)
     }
-  }, [])
-
-  return (
-    <section ref={ref} className={`${className} hero-3d`} style={style}>
-      <div className="depth-layer" aria-hidden="true">
-        <span className="shape ring r1" />
-        <span className="shape ring r2" />
-        <span className="shape cube c1"><i /><i /><i /><i /><i /><i /></span>
-        <span className="shape cube c2"><i /><i /><i /><i /><i /><i /></span>
-        <span className="shape star s1" />
-        <span className="shape star s2" />
-      </div>
-      {children}
-    </section>
-  )
+  }, [ref])
 }
 
-const TILT = '.feature-media, .post-card, .team-card, .value-item, .video-card, .stat-3d'
-const REVEAL = '.feature-media, .feature-text, .cards > *, .team > *, .gallery > *, .grid-2 > *, .grid-3 > *, .values > *, .section-head, .prose'
+const TILT = '.act-card, .quote-card, .news-row, .feature-media, .post-card, .team-card, .value-item, .video-card, .stat-3d'
+const REVEAL = '.act-card, .orna-head, .trio-col, .quote-card, .feature-media, .feature-text, .cards > *, .team > *, .gallery > *, .grid-2 > *, .grid-3 > *, .values > *, .section-head, .prose'
 
 /**
  * Effets 3D du site vitrine :
@@ -149,6 +115,11 @@ export function useDepthEffects() {
     return () => {
       io.disconnect()
       mo.disconnect()
+      // Ce qui n'est pas encore apparu redevient visible, puis sera observé de nouveau si l'effet redémarre.
+      document.querySelectorAll<HTMLElement>('.reveal-3d:not(.in-view)').forEach((el) => {
+        el.classList.remove('reveal-3d')
+        delete el.dataset.reveal
+      })
     }
   }, [pathname])
 }

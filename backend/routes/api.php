@@ -19,6 +19,7 @@ Route::prefix('public')->group(function () {
     Route::get('videos', [SiteController::class, 'videos']);
     Route::get('team', [SiteController::class, 'team']);
     Route::get('highlights', [SiteController::class, 'highlights']);
+    Route::get('activities', [SiteController::class, 'activities']);
     Route::post('contact', [SiteController::class, 'contact'])->middleware('throttle:5,10');
 });
 

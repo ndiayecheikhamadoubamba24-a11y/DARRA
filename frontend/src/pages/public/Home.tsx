@@ -1,97 +1,205 @@
-import { Hero3D, Medallion3D } from '../../components/Depth3D'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Carousel3D, Slideshow } from '../../components/PhotoWall'
+import ActivityCard from '../../components/ActivityCard'
+import { useHeroDepth } from '../../components/Depth3D'
+import HeroScene from '../../components/HeroScene'
+import { Icon, MosqueMark } from '../../components/Icon'
+import Lightbox from '../../components/Lightbox'
 import Showcase from '../../components/Showcase'
-import PostCard from '../../components/PostCard'
-import { Spinner } from '../../components/ui'
+import { ErrorBox, Spinner } from '../../components/ui'
 import VideoCard from '../../components/VideoCard'
-import { useSetting } from '../../lib/settings'
-import type { Album, Highlight, Photo, Post, Video } from '../../lib/types'
+import { fmtDate, fmtTime } from '../../lib/format'
+import { Logo, useSetting } from '../../lib/settings'
+import type { Highlight, Photo, Post, Video } from '../../lib/types'
 import { useApi, useDocumentTitle } from '../../lib/useApi'
 
-interface HomeData { news: Post[]; upcoming: Post[]; albums: Album[]; photos: Photo[]; videos: Video[]; highlights: Highlight[] }
+interface HomeData { news: Post[]; upcoming: Post[]; activities?: Highlight[]; photos: Photo[]; videos: Video[]; highlights?: Highlight[] }
+
+const SLIDES = 5
+
+/** « Daara Touba Tenerife » : premier mot en blanc, le reste en or. */
+function TwoToneTitle({ text }: { text: string }) {
+  const [first, ...rest] = text.trim().split(/\s+/)
+  return <h1>{first} {rest.length > 0 && <span className="gold">{rest.join(' ')}</span>}</h1>
+}
+
+function daysLeft(date: string) {
+  const start = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()
+  const n = Math.round((start(new Date(date)) - start(new Date())) / 86_400_000)
+  return n <= 0 ? "Aujourd'hui" : n === 1 ? 'Demain' : `Dans ${n} jours`
+}
+
+function NextEvent({ post }: { post?: Post }) {
+  return (
+    <aside className="event-card" aria-label="Prochain événement">
+      <h2><Icon name="calendar" size={30} /> Prochain événement</h2>
+      {post?.event_date ? (
+        <Link to={`/activites/${post.slug}`} className="event-body">
+          <span className="event-thumb"><img src={post.cover_url ?? '/3d/coran.webp'} alt="" className={post.cover_url ? '' : 'object'} /></span>
+          <span>
+            <strong>{post.title}</strong>
+            <span className="event-line"><Icon name="clock" size={17} /> {fmtDate(post.event_date)} · {fmtTime(post.event_date)}</span>
+            {post.location && <span className="event-line"><Icon name="pin" size={17} /> {post.location}</span>}
+            <span className="event-count">{daysLeft(post.event_date)}</span>
+          </span>
+        </Link>
+      ) : (
+        <p className="muted small">La prochaine date sera annoncée ici.</p>
+      )}
+      <Link to="/activites" className="btn pill btn-dark">Voir tous les événements <Icon name="arrow" size={18} /></Link>
+    </aside>
+  )
+}
+
+function Hero({ photos, next }: { photos: Photo[]; next?: Post }) {
+  const ref = useRef<HTMLElement>(null)
+  useHeroDepth(ref)
+  const title = useSetting('welcome_title', 'Daara Touba Tenerife')
+  const text = useSetting('welcome_text', "Un lieu d'apprentissage, de partage et d'engagement communautaire")
+  const quote = useSetting('hero_quote')
+  const [slide, setSlide] = useState(0)
+  const [paused, setPaused] = useState(false)
+  const pics = photos.slice(0, SLIDES - 1)
+  const count = pics.length + 1
+
+  useEffect(() => {
+    if (count < 2 || paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const t = setTimeout(() => setSlide((s) => (s + 1) % count), slide === 0 ? 12_000 : 5_500)
+    return () => clearTimeout(t)
+  }, [slide, count, paused])
+
+  return (
+    <section ref={ref} className="banner">
+      <div className="banner-view">
+        <HeroScene active={slide === 0} />
+        {pics.map((p, i) => (
+          <div key={p.id} className={`banner-photo ${slide === i + 1 ? 'on' : ''}`} aria-hidden="true">
+            <img src={p.url} alt="" className="blur" loading="lazy" />
+            <img src={p.url} alt="" className="sharp" loading="lazy" />
+          </div>
+        ))}
+      </div>
+      <div className="banner-shade" aria-hidden="true" />
+      <svg className="banner-curve" viewBox="0 0 200 400" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 0H112C150 26 172 58 196 88C204 104 190 120 172 132C140 150 150 178 148 206C146 236 112 236 92 262C66 292 78 318 44 338C16 354 6 376 0 400Z" fill="#0a3a26" />
+        <path d="M112 0C150 26 172 58 196 88C204 104 190 120 172 132C140 150 150 178 148 206C146 236 112 236 92 262C66 292 78 318 44 338C16 354 6 376 0 400" fill="none" stroke="#e0ab3f" strokeWidth="5" vectorEffect="non-scaling-stroke" />
+      </svg>
+      <div className="lanterns" aria-hidden="true">
+        <span className="lantern l1"><img src="/3d/lanterne.webp" alt="" /></span>
+        <span className="lantern l2"><img src="/3d/lanterne.webp" alt="" /></span>
+      </div>
+      <div className="container banner-grid">
+        <div className="banner-text">
+          <TwoToneTitle text={title} />
+          <p className="banner-lead pre">{text}</p>
+          {quote && <p className="banner-quote">« {quote} »</p>}
+          <Link to="/qui-sommes-nous" className="btn pill btn-amber btn-lg">Découvrir le Daara <Icon name="arrow" /></Link>
+        </div>
+        <NextEvent post={next} />
+      </div>
+      {count > 1 && (
+        <div className="banner-dots" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+          {Array.from({ length: count }, (_, i) => (
+            <button key={i} type="button" className={i === slide ? 'on' : ''} onClick={() => setSlide(i)} aria-label={`Image ${i + 1} sur ${count}`} aria-current={i === slide} />
+          ))}
+        </div>
+      )}
+    </section>
+  )
+}
 
 export default function Home() {
   useDocumentTitle('')
-  const { data, loading } = useApi<HomeData>('/public/home')
-  const title = useSetting('welcome_title', 'Bienvenue au Daara Touba Tenerife')
-  const text = useSetting('welcome_text', "Une communauté unie autour de la foi, du savoir et de l'entraide.")
-  const tagline = useSetting('tagline', 'Dakar, Sénégal')
-  const heroImage = useSetting('hero_image_url')
+  const { data, loading, error } = useApi<HomeData>('/public/home')
+  const quote = useSetting('home_quote')
+  const [open, setOpen] = useState<number | null>(null)
   const photos = data?.photos ?? []
-  const slides = [...new Set([heroImage, ...photos.map((p) => p.url)].filter(Boolean) as string[])]
+  const activities = data?.activities ?? []
 
   return (
-    <>
-      <Hero3D className={`hero ${slides.length ? 'hero-slides' : ''}`}>
-        {slides.length > 0 && <Slideshow images={slides} />}
-        <div className="container">
-          <div>
-            <div className="arabic" lang="ar" dir="rtl">دار طوبا طنريف</div>
-            <div className="wolof">Dalal ak jàmm · Bienvenue</div>
-            <div className="eyebrow" style={{ color: 'var(--gold-500)' }}>{tagline}</div>
-            <h1>{title}</h1>
-            <p className="pre">{text}</p>
-            <div className="row" style={{ marginTop: 24 }}>
-              <Link to="/activites" className="btn btn-gold btn-lg">Nos activités</Link>
-              <Link to="/qui-sommes-nous" className="btn btn-lg" style={{ background: 'rgb(255 255 255 / 12%)' }}>Découvrir le Daara</Link>
+    <div className="home">
+      <Hero photos={photos} next={data?.upcoming[0]} />
+
+      {loading && !data && <Spinner />}
+      {!data && !!error && <div className="container section"><ErrorBox error={error} /></div>}
+
+      {activities.length > 0 && (
+        <section className="acts" id="activites">
+          <div className="container wide">
+            <div className="orna-head">
+              <h2><MosqueMark className="orna-mark" /> Nos activités</h2>
+              <p>Une diversité d'activités pour le bien de tous</p>
             </div>
-          </div>
-          {photos.length > 1 ? <Carousel3D photos={photos} /> : <Medallion3D alt="Logo du Daara Touba Tenerife" />}
-        </div>
-      </Hero3D>
-
-      {loading && <Spinner />}
-
-      {data && <Showcase items={data.highlights ?? []} />}
-
-      {data && data.upcoming.length > 0 && (
-        <section className="section section-alt">
-          <div className="container">
-            <div className="section-head">
-              <div><div className="eyebrow">Agenda</div><h2>Prochaines activités</h2></div>
-              <Link to="/activites" className="btn btn-ghost btn-sm">Tout l'agenda →</Link>
-            </div>
-            <div className="cards">{data.upcoming.map((p) => <PostCard key={p.id} post={p} />)}</div>
+            <div className="act-grid">{activities.map((a) => <ActivityCard key={a.id} item={a} />)}</div>
           </div>
         </section>
       )}
 
       {data && (
-        <section className="section">
-          <div className="container">
-            <div className="section-head">
-              <div><div className="eyebrow">Nouvelles</div><h2>Dernières actualités</h2></div>
-              <Link to="/activites?type=actualite" className="btn btn-ghost btn-sm">Toutes les actualités →</Link>
+        <section className="trio-section">
+          <div className="container wide trio">
+            <div className="trio-col">
+              <div className="trio-head">
+                <h2><span className="trio-ico"><Icon name="news" size={26} /></span> Actualités et publications</h2>
+                <Link to="/activites?type=actualite" className="btn pill btn-dark btn-sm">Voir plus <Icon name="arrow" size={16} /></Link>
+              </div>
+              <div className="news-list">
+                {data.news.length ? data.news.map((p) => (
+                  <Link key={p.id} to={`/activites/${p.slug}`} className="news-row">
+                    <span className="news-thumb">{p.cover_url ? <img src={p.cover_url} alt="" loading="lazy" /> : <Logo alt="" className="ph" />}</span>
+                    <span>
+                      <strong>{p.title}</strong>
+                      <span className="event-line"><Icon name="clock" size={16} /> {fmtDate(p.published_at)}</span>
+                    </span>
+                  </Link>
+                )) : <p className="muted" style={{ padding: 18, margin: 0 }}>Les actualités du Daara apparaîtront ici.</p>}
+              </div>
             </div>
-            {data.news.length ? (
-              <div className="cards">{data.news.map((p) => <PostCard key={p.id} post={p} />)}</div>
-            ) : (
-              <p className="muted">Les actualités du Daara apparaîtront ici.</p>
+
+            {photos.length > 0 && (
+              <div className="trio-col">
+                <div className="trio-head">
+                  <h2><span className="trio-ico"><Icon name="image" size={26} /></span> Galerie</h2>
+                  <Link to="/photos" className="btn pill btn-dark btn-sm">Voir plus <Icon name="arrow" size={16} /></Link>
+                </div>
+                <div className="fan">
+                  {photos.slice(0, 3).map((p, i) => (
+                    <button key={p.id} type="button" onClick={() => setOpen(i)} aria-label={p.caption ? `Agrandir : ${p.caption}` : "Agrandir l'image"}>
+                      <img src={p.url} alt={p.caption ?? ''} loading="lazy" />
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {quote && (
+              <figure className="quote-card">
+                <span className="quote-mark" aria-hidden="true">“</span>
+                <blockquote>{quote}</blockquote>
+                <span className="quote-rule" aria-hidden="true" />
+                <MosqueMark className="quote-mosque back" />
+                <MosqueMark className="quote-mosque" />
+              </figure>
             )}
           </div>
         </section>
       )}
+
+      {data && <Showcase items={data.highlights ?? []} />}
 
       {data && data.videos.length > 0 && (
         <section className="section">
           <div className="container">
             <div className="section-head">
               <div><div className="eyebrow">Vidéos</div><h2>À revoir</h2></div>
-              <Link to="/videos" className="btn btn-ghost btn-sm">Toutes les vidéos →</Link>
+              <Link to="/videos" className="btn pill btn-dark btn-sm">Toutes les vidéos <Icon name="arrow" size={16} /></Link>
             </div>
             <div className="grid-2">{data.videos.map((v) => <VideoCard key={v.id} video={v} />)}</div>
           </div>
         </section>
       )}
 
-      <section className="section section-alt">
-        <div className="container center">
-          <h2>Rejoindre ou soutenir le Daara</h2>
-          <p className="lead" style={{ margin: '0 auto 20px' }}>Une question, une envie de participer ? Écrivez-nous, nous vous répondrons rapidement.</p>
-          <Link to="/contact" className="btn btn-lg">Nous contacter</Link>
-        </div>
-      </section>
-    </>
+      {open !== null && <Lightbox photos={photos} index={open} onChange={setOpen} onClose={() => setOpen(null)} />}
+    </div>
   )
 }

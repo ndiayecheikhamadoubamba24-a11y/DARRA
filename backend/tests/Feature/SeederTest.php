@@ -26,6 +26,10 @@ class SeederTest extends TestCase
         $this->assertSame(1, Album::where('slug', 'touba-et-nos-guides')->count());
         $this->assertSame(9, Album::where('slug', 'touba-et-nos-guides')->first()->photos()->count());
 
+        $home = $this->getJson('/api/public/home')->json();
+        $this->assertCount(5, $home['activities']);
+        $this->assertCount(9, $home['highlights']);
+
         $public = $this->getJson('/api/public/settings')->json();
         $this->assertStringContainsString('01-grande-mosquee-touba.jpg', $public['hero_image_url']);
     }

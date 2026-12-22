@@ -158,6 +158,8 @@ export interface TeamMember {
 
 export interface Highlight {
   id: number
+  placement?: 'section' | 'activity'
+  icon?: 'coran' | 'causerie' | 'social' | 'jeunesse' | 'sport' | null
   eyebrow: string | null
   title: string
   body: string | null

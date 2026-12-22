@@ -172,3 +172,10 @@ Rappels par SMS, paiement en ligne, espace personnel des membres, objectifs de c
 
 ---
 Réalisé par Cheickh Amadou Bamba Ndiaye — Génie Informatique, Dakar.
+
+## Accueil en 3D
+
+- La mosquée de l'accueil est une vraie scène 3D (`frontend/src/three/mosque.ts`, bibliothèque Three.js), chargée à part. Une image fixe (`public/3d/mosquee.webp`) s'affiche en attendant, ou si l'appareil ne gère pas la 3D. L'animation s'arrête quand la scène n'est pas à l'écran.
+- Les dessins des activités et les lanternes (`public/3d/*.webp`) sont des images produites par `frontend/src/three/objects.ts` (`renderObjects`). Une photo envoyée dans l'administration remplace le dessin.
+- « Nos activités », la citation, le slogan et les textes se modifient dans l'espace des responsables.
+- En développement, si le port 8000 est déjà pris : `php artisan serve --port=8010` et `API_PROXY=http://localhost:8010` dans `frontend/.env.local`.

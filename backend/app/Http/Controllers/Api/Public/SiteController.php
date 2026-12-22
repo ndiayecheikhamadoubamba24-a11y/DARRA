@@ -31,7 +31,8 @@ class SiteController extends Controller
                 ->where('event_date', '>=', now()->startOfDay())->orderBy('event_date')->limit(3)->get(),
             'albums' => Album::published()->with('cover')->withCount('photos')->latest('event_date')->limit(4)->get(),
             'photos' => $this->photoQuery()->limit(40)->get(),
-            'highlights' => Highlight::where('visible', true)->orderBy('position')->orderBy('id')->get(),
+            'activities' => Highlight::shown('activity')->get(),
+            'highlights' => Highlight::shown('section')->get(),
             'videos' => Video::published()->latest('published_at')->limit(4)->get(),
         ];
     }
@@ -53,7 +54,13 @@ class SiteController extends Controller
     /** Sections de l'accueil (image et texte en alternance). */
     public function highlights()
     {
-        return Highlight::where('visible', true)->orderBy('position')->orderBy('id')->get();
+        return Highlight::shown('section')->get();
+    }
+
+    /** Nos activités : cartes de l'accueil, menu et page « Nos activités ». */
+    public function activities()
+    {
+        return Highlight::shown('activity')->get();
     }
 
     /** Le bureau du Daara (page « Qui sommes-nous »). */
@@ -68,6 +75,14 @@ class SiteController extends Controller
 
         if ($type = $request->query('type')) {
             $q->where('type', $type);
+        }
+
+        $search = trim((string) $request->query('q'));
+        if ($search !== '') {
+            // Les jokers saisis valent « un caractère » : même résultat avec SQLite et PostgreSQL.
+            $like = '%'.str_replace(['%', '\\'], '_', mb_substr($search, 0, 80)).'%';
+            $q->where(fn ($w) => $w->whereLike('title', $like)->orWhereLike('excerpt', $like)
+                ->orWhereLike('body', $like)->orWhereLike('location', $like));
         }
 
         if ($request->query('when') === 'upcoming') {

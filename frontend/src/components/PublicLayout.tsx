@@ -1,114 +1,151 @@
-import { useDepthEffects } from './Depth3D'
-import { useEffect, useState } from 'react'
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
+import '@fontsource-variable/open-sans/wdth.css'
+import '@fontsource-variable/open-sans/wdth-italic.css'
+import '../site.css'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { Logo, useSetting, useSettings } from '../lib/settings'
+import type { Highlight } from '../lib/types'
+import { useApi } from '../lib/useApi'
+import { useDepthEffects } from './Depth3D'
+import { BrandIcon, Icon, type BrandName } from './Icon'
 import { MenuIcon } from './ui'
 
-const LINKS = [
-  { to: '/', label: 'Accueil', end: true },
-  { to: '/qui-sommes-nous', label: 'Qui sommes-nous' },
-  { to: '/activites', label: 'Activités' },
-  { to: '/photos', label: 'Photos' },
-  { to: '/videos', label: 'Vidéos' },
-  { to: '/contact', label: 'Contact' },
-]
+interface NavItem { to: string; label: string; active: boolean; children?: { to: string; label: string }[] }
+
+function Socials() {
+  const { settings } = useSettings()
+  const list: [BrandName, string, string | null | undefined][] = [
+    ['facebook', 'Facebook', settings.facebook_url],
+    ['youtube', 'YouTube', settings.youtube_url],
+    ['instagram', 'Instagram', settings.instagram_url],
+    ['tiktok', 'TikTok', settings.tiktok_url],
+    ['whatsapp', 'WhatsApp', settings.contact_whatsapp && `https://wa.me/${settings.contact_whatsapp.replace(/\D/g, '')}`],
+  ]
+  const shown = list.filter(([, , url]) => url)
+  if (!shown.length) return null
+  return (
+    <span className="socials">
+      {shown.map(([k, label, url]) => <a key={k} href={url!} target="_blank" rel="noreferrer" aria-label={label}><BrandIcon name={k} /></a>)}
+    </span>
+  )
+}
 
 export default function PublicLayout() {
   useDepthEffects()
   const [open, setOpen] = useState(false)
-  const { pathname } = useLocation()
+  const [searching, setSearching] = useState(false)
+  const [term, setTerm] = useState('')
+  const searchInput = useRef<HTMLInputElement>(null)
+  const { pathname, search } = useLocation()
+  const nav = useNavigate()
   const name = useSetting('site_name', 'Daara Touba Tenerife')
   const tagline = useSetting('tagline', 'Dakar, Sénégal')
+  const slogan = useSetting('slogan', 'Apprendre • Partager • Bâtir ensemble')
   const phone = useSetting('contact_phone')
   const email = useSetting('contact_email')
-  const address = useSetting('contact_address')
-  const socials = [
-    ['facebook_url', 'Facebook'],
-    ['youtube_url', 'YouTube'],
-    ['instagram_url', 'Instagram'],
-    ['tiktok_url', 'TikTok'],
-  ] as const
-  const { settings } = useSettings()
-  const socialValues = socials.map(([k, l]) => [settings[k] ?? '', l] as const).filter(([u]) => u)
+  const { data: activities } = useApi<Highlight[]>('/public/activities')
+
+  const news = new URLSearchParams(search).get('type') === 'actualite'
+  const links: NavItem[] = [
+    { to: '/', label: 'Accueil', active: pathname === '/' },
+    { to: '/qui-sommes-nous', label: 'À propos', active: pathname === '/qui-sommes-nous' },
+    {
+      to: '/nos-activites', label: 'Nos activités', active: pathname === '/nos-activites',
+      children: activities?.map((a) => ({ to: `/nos-activites#activite-${a.id}`, label: a.title })),
+    },
+    { to: '/activites?type=actualite', label: 'Publications', active: pathname === '/activites' && news },
+    { to: '/activites', label: 'Événements', active: pathname.startsWith('/activites') && !news },
+    {
+      to: '/photos', label: 'Galerie', active: pathname.startsWith('/photos') || pathname === '/videos',
+      children: [{ to: '/photos', label: 'Photos' }, { to: '/videos', label: 'Vidéos' }],
+    },
+    { to: '/contact', label: 'Contact', active: pathname === '/contact' },
+  ]
 
   useEffect(() => {
     setOpen(false)
+    setSearching(false)
     window.scrollTo(0, 0)
-  }, [pathname])
+  }, [pathname, search])
+
+  useEffect(() => { if (searching) searchInput.current?.focus() }, [searching])
+
+  const submitSearch = (e: FormEvent) => {
+    e.preventDefault()
+    if (!term.trim()) return
+    nav(`/activites?tab=all&q=${encodeURIComponent(term.trim())}`)
+    setTerm('')
+  }
+  // Après un clic dans un sous-menu, on retire le focus pour qu'il se referme.
+  const closeMenus = () => (document.activeElement as HTMLElement | null)?.blur()
 
   return (
-    <>
-      {(phone || email) && (
-        <div className="topbar">
-          <div className="container">
-            {phone && <a href={`tel:${phone.replace(/\s/g, '')}`}>☎ {phone}</a>}
-            {email && <a href={`mailto:${email}`}>✉ {email}</a>}
-          </div>
+    <div className="site">
+      <div className="utility">
+        <div className="container wide">
+          <span className="u-item"><Icon name="pin" size={18} /> {tagline}</span>
+          {email && <a className="u-item u-sep" href={`mailto:${email}`}><Icon name="mail" size={18} /> <span className="u-long">{email}</span></a>}
+          {phone && <a className="u-item u-sep" href={`tel:${phone.replace(/\s/g, '')}`}><Icon name="phone" size={18} /> <span className="u-long">{phone}</span></a>}
+          <span className="spacer" />
+          <Socials />
+          <Link to="/admin" className="login-pill"><Icon name="user" size={17} /> Se connecter</Link>
         </div>
-      )}
-      <header className="site-header">
-        <div className="sn-strip" aria-hidden="true" />
-        <div className="container">
-          <Link to="/" className="brand" aria-label="Accueil">
-            <Logo alt="" width={52} height={52} />
-            <span>
-              <strong>{name}</strong>
-              <small>{tagline}</small>
-            </span>
+      </div>
+
+      <header className="masthead">
+        <div className="container wide">
+          <Link to="/" className="mast-brand" aria-label={`${name}, accueil`}>
+            <Logo alt="" width={84} height={84} />
+            <span><strong>{name}</strong><small>{slogan}</small></span>
           </Link>
-          <nav className="nav" aria-label="Navigation principale">
-            {LINKS.map((l) => (
-              <NavLink key={l.to} to={l.to} end={l.end}>{l.label}</NavLink>
+          <nav className="mast-nav" aria-label="Navigation principale">
+            {links.map((l) => (
+              <div key={l.label} className="mast-item">
+                <Link to={l.to} className={l.active ? 'on' : ''} aria-current={l.active ? 'page' : undefined}>
+                  {l.label}{!!l.children?.length && <Icon name="chevron" size={16} />}
+                </Link>
+                {!!l.children?.length && (
+                  <div className="mast-drop">{l.children.map((c) => <Link key={c.to} to={c.to} onClick={closeMenus}>{c.label}</Link>)}</div>
+                )}
+              </div>
             ))}
           </nav>
-          <button className="menu-btn" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label="Menu">
-            <MenuIcon />
-          </button>
+          <button type="button" className="round-btn" onClick={() => setSearching((s) => !s)} aria-expanded={searching} aria-label="Rechercher"><Icon name="search" size={22} /></button>
+          <button type="button" className="round-btn burger" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label="Menu"><MenuIcon /></button>
         </div>
+        <svg className="mast-curve" viewBox="0 0 1440 40" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 0H1440C1080 0 700 2 430 10C300 14 220 40 130 36C70 33 40 12 0 0Z" fill="var(--cream)" />
+        </svg>
+        {searching && (
+          <form className="search-pop" role="search" onSubmit={submitSearch}>
+            <input ref={searchInput} type="search" value={term} onChange={(e) => setTerm(e.target.value)} placeholder="Rechercher une publication, un événement…" aria-label="Rechercher" />
+            <button className="btn pill btn-dark">Rechercher</button>
+          </form>
+        )}
         {open && (
-          <nav className="mobile-nav" aria-label="Navigation mobile">
-            {LINKS.map((l) => (
-              <NavLink key={l.to} to={l.to} end={l.end}>{l.label}</NavLink>
-            ))}
+          <nav className="mast-mobile" aria-label="Navigation mobile">
+            {links.map((l) => <Link key={l.label} to={l.to} className={l.active ? 'on' : ''}>{l.label}</Link>)}
+            <Link to="/videos" className={pathname === '/videos' ? 'on' : ''}>Vidéos</Link>
           </nav>
         )}
       </header>
 
-      <main>
-        <Outlet />
-      </main>
+      <main><Outlet /></main>
 
-      <footer className="site-footer">
-        <div className="sn-strip" aria-hidden="true" style={{ marginTop: -44, marginBottom: 40 }} />
-        <div className="container">
-          <div className="cols">
-            <div>
-              <div className="brand" style={{ color: '#fff', marginBottom: 12 }}>
-                <Logo alt="" width={52} height={52} />
-                <span><strong>{name}</strong><small style={{ color: '#9fbcad' }}>{tagline}</small></span>
-              </div>
-              <p className="small" dir="rtl" lang="ar" style={{ color: 'var(--gold-500)', fontSize: '1.2rem', margin: 0 }}>دار طوبا طنريف</p>
-            </div>
-            <div>
-              <h4>Navigation</h4>
-              <ul>{LINKS.map((l) => <li key={l.to}><Link to={l.to}>{l.label}</Link></li>)}</ul>
-            </div>
-            <div>
-              <h4>Nous joindre</h4>
-              <ul>
-                {address && <li>{address}</li>}
-                {phone && <li><a href={`tel:${phone.replace(/\s/g, '')}`}>{phone}</a></li>}
-                {email && <li><a href={`mailto:${email}`}>{email}</a></li>}
-                {socialValues.map(([u, l]) => <li key={l}><a href={u} target="_blank" rel="noreferrer">{l}</a></li>)}
-              </ul>
-            </div>
-          </div>
-          <div className="bottom">
-            <span>© {new Date().getFullYear()} {name} · Jërëjëf ci seen ndimbal</span>
+      <footer className="foot">
+        <div className="container wide">
+          <Link to="/" className="mast-brand">
+            <Logo alt="" width={72} height={72} />
+            <span><strong>{name}</strong><small>{slogan}</small></span>
+          </Link>
+          <nav aria-label="Pied de page">{links.map((l) => <Link key={l.label} to={l.to}>{l.label}</Link>)}</nav>
+          <div className="foot-social"><Socials /></div>
+          <div className="foot-legal">
+            © {new Date().getFullYear()} {name}. Tous droits réservés.
             <Link to="/admin">Espace des responsables</Link>
           </div>
         </div>
       </footer>
-    </>
+    </div>
   )
 }

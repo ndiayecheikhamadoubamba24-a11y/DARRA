@@ -17,9 +17,9 @@ const GROUPS: { title: string; fields: [string, string, ('text' | 'area' | 'numb
       ['reminder_auto', 'Envoi automatique', 'toggle', 'nécessite l\'API WhatsApp Cloud configurée sur le serveur'],
     ],
   },
-  { title: 'Identité', fields: [['site_name', 'Nom du Daara'], ['tagline', 'Sous-titre'], ['welcome_title', "Titre d'accueil"], ['welcome_text', "Message de bienvenue", 'area']] },
+  { title: 'Identité', fields: [['site_name', 'Nom du Daara'], ['tagline', 'Ville', 'text', 'tout en haut du site'], ['slogan', 'Slogan', 'text', 'sous le nom, en haut du site'], ['welcome_title', "Titre d'accueil", 'text', 'le premier mot est en blanc, la suite en doré'], ['welcome_text', 'Message de bienvenue', 'area'], ['hero_quote', "Phrase sous le message d'accueil", 'area'], ['home_quote', "Citation de l'accueil", 'area', 'laisser vide pour la cacher']] },
   { title: 'À propos', fields: [['about_history', 'Histoire', 'area'], ['about_values', 'Valeurs', 'area', 'une valeur par ligne'], ['about_mission', 'Mission', 'area'], ['about_organization', 'Organisation', 'area']] },
-  { title: 'Coordonnées', fields: [['contact_phone', 'Téléphone'], ['contact_whatsapp', 'WhatsApp', 'text', 'numéro avec indicatif, ex. +34…'], ['contact_email', 'E-mail'], ['contact_address', 'Adresse'], ['map_query', 'Adresse pour la carte', 'text', 'ce qui sera cherché sur Google Maps']] },
+  { title: 'Coordonnées', fields: [['contact_phone', 'Téléphone'], ['contact_whatsapp', 'WhatsApp', 'text', 'numéro avec indicatif, ex. +221…'], ['contact_email', 'E-mail'], ['contact_address', 'Adresse'], ['map_query', 'Adresse pour la carte', 'text', 'ce qui sera cherché sur Google Maps']] },
   { title: 'Réseaux sociaux', fields: [['facebook_url', 'Facebook'], ['youtube_url', 'YouTube'], ['instagram_url', 'Instagram'], ['tiktok_url', 'TikTok']] },
 ]
 

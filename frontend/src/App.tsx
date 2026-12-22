@@ -21,6 +21,7 @@ import { PostEdit, PostList } from './pages/admin/Posts'
 import Settings from './pages/admin/Settings'
 import Team from './pages/admin/Team'
 import Highlights from './pages/admin/Highlights'
+import OurActivities from './pages/public/OurActivities'
 import Users from './pages/admin/Users'
 import AdminVideos from './pages/admin/Videos'
 import About from './pages/public/About'
@@ -46,6 +47,7 @@ export default function App() {
                 <Route path="a-propos" element={<Navigate to="/qui-sommes-nous" replace />} />
                 <Route path="activites" element={<Activities />} />
                 <Route path="activites/:slug" element={<PostPage />} />
+                <Route path="nos-activites" element={<OurActivities />} />
                 <Route path="photos" element={<Albums />} />
                 <Route path="photos/:slug" element={<AlbumPage />} />
                 <Route path="videos" element={<Videos />} />
@@ -69,7 +71,8 @@ export default function App() {
                 <Route path="albums" element={<RequireRole roles={['editeur']}><AlbumList /></RequireRole>} />
                 <Route path="albums/:id" element={<RequireRole roles={['editeur']}><AlbumEdit /></RequireRole>} />
                 <Route path="videos" element={<RequireRole roles={['editeur']}><AdminVideos /></RequireRole>} />
-                <Route path="accueil" element={<RequireRole roles={['editeur']}><Highlights /></RequireRole>} />
+                <Route path="accueil" element={<RequireRole roles={['editeur']}><Highlights key="section" placement="section" /></RequireRole>} />
+                <Route path="activites" element={<RequireRole roles={['editeur']}><Highlights key="activity" placement="activity" /></RequireRole>} />
                 <Route path="bureau" element={<RequireRole roles={['editeur']}><Team /></RequireRole>} />
                 <Route path="messages" element={<RequireRole roles={['editeur']}><Messages /></RequireRole>} />
                 <Route path="utilisateurs" element={<RequireRole roles={[]}><Users /></RequireRole>} />

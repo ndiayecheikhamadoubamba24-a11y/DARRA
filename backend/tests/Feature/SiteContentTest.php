@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Setting;
 use App\Models\TeamMember;
+use App\Models\Post;
 use App\Models\User;
 use App\Services\Money;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -94,5 +95,31 @@ class SiteContentTest extends TestCase
         Sanctum::actingAs(User::factory()->create(['role' => 'tresorier']));
         $this->deleteJson('/api/admin/highlights/'.$a['id'])->assertForbidden();
     }
-}
 
+    public function test_activities_are_separate_from_home_sections(): void
+    {
+        Sanctum::actingAs(User::factory()->create(['role' => 'editeur']));
+        $this->postJson('/api/admin/highlights', ['title' => 'Section'])->assertCreated();
+        $this->postJson('/api/admin/highlights', ['title' => 'Sport', 'placement' => 'activity', 'icon' => 'sport'])
+            ->assertCreated()->assertJsonPath('position', 1);
+        $this->postJson('/api/admin/highlights', ['title' => 'X', 'placement' => 'ailleurs'])->assertUnprocessable();
+
+        $this->assertSame(['Section'], array_column($this->getJson('/api/admin/highlights')->json(), 'title'));
+        $this->assertSame(['Sport'], array_column($this->getJson('/api/admin/highlights?placement=activity')->json(), 'title'));
+        $this->assertSame(['Sport'], array_column($this->getJson('/api/public/activities')->json(), 'title'));
+        $this->assertSame(['Section'], array_column($this->getJson('/api/public/highlights')->json(), 'title'));
+    }
+
+    public function test_public_search_finds_published_posts_only(): void
+    {
+        $author = User::factory()->create();
+        $post = fn (string $title, $published) => Post::create(['type' => 'actualite', 'title' => $title,
+            'slug' => \Illuminate\Support\Str::slug($title), 'published_at' => $published, 'author_id' => $author->id]);
+        $post('Grand Magal de Touba', now()->subDay());
+        $post('Magal brouillon', null);
+        $post('Journée 100% solidaire', now()->subDay());
+
+        $this->assertSame(['Grand Magal de Touba'], array_column($this->getJson('/api/public/posts?q=magal')->json('data'), 'title'));
+        $this->assertSame(['Journée 100% solidaire'], array_column($this->getJson('/api/public/posts?q=100%25%20solidaire')->json('data'), 'title'));
+    }
+}
