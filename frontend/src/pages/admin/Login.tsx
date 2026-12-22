@@ -1,6 +1,6 @@
 import { Logo } from '../../lib/settings'
 import { useState, type FormEvent } from 'react'
-import { Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { ErrorBox, Field, fieldError } from '../../components/ui'
 import { DEMO } from '../../lib/api'
 import { useAuth } from '../../lib/auth'
@@ -64,6 +64,7 @@ export default function Login() {
         <Field label="Mot de passe">
           <input className="input" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password" />
         </Field>
+        <Link to="/admin/mot-de-passe-oublie" className="small" style={{ alignSelf: 'flex-end', marginTop: -6 }}>Mot de passe oublié ?</Link>
         <button className="btn btn-lg btn-block" disabled={busy}>{busy ? 'Connexion…' : 'Se connecter'}</button>
         <a href="/" className="center small">← Retour au site</a>
         </>}

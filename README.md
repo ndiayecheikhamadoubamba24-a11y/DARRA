@@ -78,6 +78,25 @@ npm run dev                           # http://localhost:5173
 
 Le compte administrateur est créé avec `ADMIN_EMAIL` / `ADMIN_PASSWORD` du fichier `.env`. Si `ADMIN_PASSWORD` est vide, un mot de passe aléatoire est affiché une seule fois dans la console.
 
+### Mot de passe oublié
+
+Sur la page de connexion, le lien « Mot de passe oublié ? » envoie un e-mail avec un lien valable 1 heure et utilisable une seule fois. Après le changement, toutes les connexions ouvertes du compte sont fermées.
+
+Pour que les e-mails partent vraiment, renseignez dans `.env` le serveur d'envoi (celui de l'hébergeur ou d'un service comme Brevo) :
+
+```
+MAIL_MAILER=smtp
+MAIL_HOST=…
+MAIL_PORT=587
+MAIL_USERNAME=…
+MAIL_PASSWORD=…
+MAIL_FROM_ADDRESS=contact@votre-domaine
+MAIL_FROM_NAME="Daara Touba Tenerife"
+FRONTEND_URL=https://votre-domaine
+```
+
+`FRONTEND_URL` sert à construire le lien de l'e-mail. En local (`MAIL_MAILER=log`), l'e-mail est écrit dans `backend/storage/logs/laravel.log`.
+
 **Données de démonstration** (12 membres fictifs, paiements, publications) — jamais en production :
 
 ```bash

@@ -11,6 +11,7 @@ import { AlbumEdit, AlbumList } from './pages/admin/Albums'
 import Audit from './pages/admin/Audit'
 import Dashboard from './pages/admin/Dashboard'
 import Login from './pages/admin/Login'
+import { ForgotPassword, ResetPassword } from './pages/admin/PasswordReset'
 import MemberDetail from './pages/admin/MemberDetail'
 import Members from './pages/admin/Members'
 import Messages from './pages/admin/Messages'
@@ -53,6 +54,8 @@ export default function App() {
               </Route>
 
               <Route path="admin/connexion" element={<Login />} />
+              <Route path="admin/mot-de-passe-oublie" element={<ForgotPassword />} />
+              <Route path="admin/nouveau-mot-de-passe" element={<ResetPassword />} />
               <Route path="admin" element={<AdminLayout />}>
                 <Route index element={<Dashboard />} />
                 <Route path="compte" element={<Account />} />
