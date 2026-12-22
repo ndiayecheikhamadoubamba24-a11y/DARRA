@@ -44,7 +44,7 @@ export function ForgotPassword() {
       {sent ? (
         <>
           <div className="alert alert-success" role="status">{sent}</div>
-          <Link to="/admin/connexion" className="btn btn-block">Retour à la connexion</Link>
+          <Link to="/connexion" className="btn btn-block">Retour à la connexion</Link>
         </>
       ) : (
         <form className="stack" onSubmit={submit}>
@@ -56,7 +56,7 @@ export function ForgotPassword() {
             <input className="input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="username" autoFocus />
           </Field>
           <button className="btn btn-lg btn-block" disabled={busy}>{busy ? 'Envoi…' : 'Recevoir le lien'}</button>
-          <Link to="/admin/connexion" className="center small">← Retour à la connexion</Link>
+          <Link to="/connexion" className="center small">← Retour à la connexion</Link>
         </form>
       )}
     </Shell>
@@ -105,7 +105,7 @@ export function ResetPassword() {
       {done ? (
         <>
           <div className="alert alert-success" role="status">{done}</div>
-          <Link to="/admin/connexion" className="btn btn-lg btn-block">Se connecter</Link>
+          <Link to="/connexion" className="btn btn-lg btn-block">Se connecter</Link>
         </>
       ) : (
         <form className="stack" onSubmit={submit}>

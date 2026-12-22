@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\Contribution;
 use App\Models\Member;
+use App\Models\User;
 use App\Services\MemberStatus;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -110,6 +111,11 @@ class MemberController extends Controller
         if ($member->photo_path) {
             Storage::disk('public')->delete($member->photo_path);
         }
+        // Le compte en ligne d'un simple membre disparaît avec sa fiche.
+        User::where('member_id', $member->id)->where('role', User::ROLE_MEMBER)->get()->each(function (User $u) {
+            $u->tokens()->delete();
+            $u->delete();
+        });
         $member->delete();
 
         return response()->noContent();

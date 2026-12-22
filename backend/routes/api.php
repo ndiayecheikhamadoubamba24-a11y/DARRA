@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\Api\Admin;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\MemberSpaceController;
+use App\Http\Controllers\Api\Public\MembershipController;
 use App\Http\Controllers\Api\Public\SiteController;
 use Illuminate\Support\Facades\Route;
 
@@ -20,6 +22,7 @@ Route::prefix('public')->group(function () {
     Route::get('team', [SiteController::class, 'team']);
     Route::get('highlights', [SiteController::class, 'highlights']);
     Route::get('activities', [SiteController::class, 'activities']);
+    Route::post('membership', [MembershipController::class, 'store'])->middleware('throttle:5,10,adhesion');
     Route::post('contact', [SiteController::class, 'contact'])->middleware('throttle:5,10');
 });
 
@@ -34,6 +37,10 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('auth/me', [AuthController::class, 'me']);
     Route::post('auth/logout', [AuthController::class, 'logout']);
     Route::post('auth/password', [AuthController::class, 'changePassword']);
+
+    // Espace personnel du membre : uniquement ses propres cotisations.
+    Route::get('member', [MemberSpaceController::class, 'show']);
+    Route::get('member/contributions/{contribution}/receipt', [MemberSpaceController::class, 'receipt'])->whereNumber('contribution');
 
     Route::prefix('admin')->group(function () {
         Route::get('dashboard', Admin\DashboardController::class)->middleware('role:tresorier,editeur');
@@ -71,6 +78,9 @@ Route::middleware('auth:sanctum')->group(function () {
 
         // Administration générale : administrateur principal uniquement
         Route::middleware('role:admin')->group(function () {
+            Route::get('membership-requests', [Admin\MembershipRequestController::class, 'index']);
+            Route::post('membership-requests/{membershipRequest}/accept', [Admin\MembershipRequestController::class, 'accept']);
+            Route::post('membership-requests/{membershipRequest}/refuse', [Admin\MembershipRequestController::class, 'refuse']);
             Route::get('users', [Admin\UserController::class, 'index']);
             Route::post('users', [Admin\UserController::class, 'store']);
             Route::put('users/{user}', [Admin\UserController::class, 'update']);

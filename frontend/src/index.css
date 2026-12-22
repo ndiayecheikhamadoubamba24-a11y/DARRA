@@ -408,3 +408,23 @@ label.btn { cursor: pointer; }
 .hl-thumb { width: 84px; aspect-ratio: 4 / 5; border-radius: 10px; overflow: hidden; background: var(--green-100); flex: none; }
 .hl-thumb img { width: 100%; height: 100%; object-fit: cover; object-position: center 22%; }
 .hl-excerpt { margin: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* Connexion en deux parties : entrer avec son compte / faire partie du Daara */
+.login-duo { max-width: 860px; margin-top: 60px; }
+.login-duo .logo { display: block; }
+.login-cols { display: grid; }
+.login-cols > section { padding: 16px 24px 24px; }
+.login-cols h1, .login-cols h2 { font-size: 1.35rem; margin: 0 0 4px; }
+.login-cols p { margin: 0; }
+.login-join { background: var(--green-50); border-block: 1px solid var(--line); margin-bottom: 18px; }
+.login-join ol { margin: 16px 0 20px; padding-left: 20px; display: grid; gap: 8px; }
+@media (min-width: 760px) {
+  .login-cols { grid-template-columns: 1fr 1fr; margin: 0 0 18px; }
+  .login-join { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--radius); margin: 10px 20px 0 0; }
+  .login-join .btn { margin-top: auto; }
+}
+.join-form h2 { font-size: 1.2rem; margin: 10px 0 0; padding-bottom: 6px; border-bottom: 2px solid var(--gold-500); }
+.join-form p { margin: 0; }
+.answers { margin: 0 0 16px; }
+.answers dt { font-size: .85rem; color: var(--muted, #5b6b63); }
+.answers dd { margin: 0 0 10px; }

@@ -10,6 +10,7 @@ const ROLE_HELP: Record<Role, string> = {
   admin: 'Accès complet : membres, cotisations, publications, comptes et paramètres.',
   tresorier: 'Gestion des membres et des paiements.',
   editeur: 'Publication des activités, photos et vidéos.',
+  membre: 'Voit seulement ses propres cotisations. Aucun accès à l\'administration.',
 }
 
 function UserModal({ user, onClose, onSaved }: { user?: User; onClose: () => void; onSaved: () => void }) {
@@ -34,7 +35,7 @@ function UserModal({ user, onClose, onSaved }: { user?: User; onClose: () => voi
         <Field label="E-mail (identifiant)" error={fieldError(error, 'email')}><input className="input" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} required /></Field>
         <Field label="Rôle" error={fieldError(error, 'role')}>
           <select className="input" value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value as Role })}>
-            {Object.entries(ROLE_LABEL).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+            {Object.entries(ROLE_LABEL).filter(([k]) => k !== 'membre' || user?.member_id).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
           </select>
         </Field>
         <p className="muted small" style={{ margin: 0 }}>{ROLE_HELP[form.role as Role]}</p>

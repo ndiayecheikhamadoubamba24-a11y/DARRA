@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
+use App\Models\MembershipRequest;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -21,6 +22,16 @@ class AuthController extends Controller
         ]);
 
         $user = User::where('email', strtolower($data['email']))->first();
+
+        // Demande d'adhésion encore à l'étude : on ne le dit qu'à la personne qui connaît le mot de passe.
+        if (! $user) {
+            $pending = MembershipRequest::where('email', strtolower($data['email']))->where('status', MembershipRequest::PENDING)->first();
+            if ($pending?->password && Hash::check($data['password'], $pending->password)) {
+                throw ValidationException::withMessages([
+                    'email' => ["Votre demande d'adhésion est en cours d'examen. Vous pourrez vous connecter dès qu'elle sera acceptée."],
+                ]);
+            }
+        }
 
         if (! $user || ! Hash::check($data['password'], $user->password) || ! $user->active) {
             throw ValidationException::withMessages([
@@ -113,6 +124,6 @@ class AuthController extends Controller
 
     private function present(User $u): array
     {
-        return ['id' => $u->id, 'name' => $u->name, 'email' => $u->email, 'role' => $u->role];
+        return ['id' => $u->id, 'name' => $u->name, 'email' => $u->email, 'role' => $u->role, 'has_member' => (bool) $u->member_id];
     }
 }

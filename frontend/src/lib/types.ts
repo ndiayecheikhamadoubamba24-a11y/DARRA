@@ -1,4 +1,5 @@
-export type Role = 'admin' | 'tresorier' | 'editeur'
+/** « membre » : espace personnel seulement, aucun accès à l'administration. */
+export type Role = 'admin' | 'tresorier' | 'editeur' | 'membre'
 
 export interface User {
   id: number
@@ -6,6 +7,8 @@ export interface User {
   email: string
   role: Role
   active?: boolean
+  has_member?: boolean
+  member_id?: number | null
 }
 
 export type MemberStatus = 'a_jour' | 'en_retard' | 'inactif'

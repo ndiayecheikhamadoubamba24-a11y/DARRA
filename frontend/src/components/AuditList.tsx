@@ -10,10 +10,13 @@ const ACTIONS: Record<string, string> = {
   suppression: 'Suppression',
   connexion: 'Connexion',
   parametres: 'Paramètres modifiés',
+  adhesion_acceptee: 'Adhésion acceptée',
+  adhesion_refusee: 'Adhésion refusée',
+  reinitialisation_mot_de_passe: 'Mot de passe réinitialisé',
   changement_mot_de_passe: 'Mot de passe changé',
 }
 const SUBJECTS: Record<string, string> = {
-  Member: 'membre', Contribution: 'paiement', Post: 'publication', Album: 'album', Video: 'vidéo', User: 'compte', Setting: 'paramètres',
+  Member: 'membre', Contribution: 'paiement', Post: 'publication', Album: 'album', Video: 'vidéo', User: 'compte', MembershipRequest: "demande d'adhésion", Setting: 'paramètres',
 }
 
 const show = (v: unknown) => (v === null || v === undefined || v === '' ? '∅' : typeof v === 'object' ? JSON.stringify(v) : String(v))

@@ -10,6 +10,10 @@ interface AuthState {
   can: (...roles: Role[]) => boolean
 }
 
+/** Page d'arrivée après la connexion. */
+// eslint-disable-next-line react-refresh/only-export-components
+export const homeOf = (u: User) => (u.role === 'membre' ? '/mon-espace' : '/admin')
+
 const Ctx = createContext<AuthState | null>(null)
 
 export function AuthProvider({ children }: { children: ReactNode }) {

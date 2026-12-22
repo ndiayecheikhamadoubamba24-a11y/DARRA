@@ -14,7 +14,7 @@ class UserController extends Controller
 {
     public function index()
     {
-        return User::orderBy('name')->get(['id', 'name', 'email', 'role', 'active', 'created_at']);
+        return User::orderBy('name')->get(['id', 'name', 'email', 'role', 'active', 'member_id', 'created_at']);
     }
 
     public function store(Request $request)
@@ -37,7 +37,8 @@ class UserController extends Controller
         $data = $request->validate([
             'name' => ['sometimes', 'string', 'max:120'],
             'email' => ['sometimes', 'email', 'max:160', Rule::unique('users')->ignore($user->id)],
-            'role' => ['sometimes', Rule::in(User::ROLES)],
+            // « Membre » n'a de sens que pour un compte relié à une fiche.
+            'role' => ['sometimes', Rule::in($user->member_id ? [...User::ROLES, User::ROLE_MEMBER] : User::ROLES)],
             'active' => ['sometimes', 'boolean'],
             'password' => ['nullable', Password::min(8)],
         ]);

@@ -3,6 +3,7 @@ import '@fontsource-variable/open-sans/wdth-italic.css'
 import '../site.css'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { homeOf, useAuth } from '../lib/auth'
 import { Logo, useSetting, useSettings } from '../lib/settings'
 import type { Highlight } from '../lib/types'
 import { useApi } from '../lib/useApi'
@@ -38,6 +39,7 @@ export default function PublicLayout() {
   const searchInput = useRef<HTMLInputElement>(null)
   const { pathname, search } = useLocation()
   const nav = useNavigate()
+  const { user } = useAuth()
   const name = useSetting('site_name', 'Daara Touba Tenerife')
   const tagline = useSetting('tagline', 'Dakar, Sénégal')
   const slogan = useSetting('slogan', 'Apprendre • Partager • Bâtir ensemble')
@@ -88,7 +90,7 @@ export default function PublicLayout() {
           {phone && <a className="u-item u-sep" href={`tel:${phone.replace(/\s/g, '')}`}><Icon name="phone" size={18} /> <span className="u-long">{phone}</span></a>}
           <span className="spacer" />
           <Socials />
-          <Link to="/admin" className="login-pill"><Icon name="user" size={17} /> Se connecter</Link>
+          <Link to={user ? homeOf(user) : '/connexion'} className="login-pill"><Icon name="user" size={17} /> {user ? 'Mon espace' : 'Se connecter'}</Link>
         </div>
       </div>
 
@@ -126,6 +128,7 @@ export default function PublicLayout() {
           <nav className="mast-mobile" aria-label="Navigation mobile">
             {links.map((l) => <Link key={l.label} to={l.to} className={l.active ? 'on' : ''}>{l.label}</Link>)}
             <Link to="/videos" className={pathname === '/videos' ? 'on' : ''}>Vidéos</Link>
+            {!user && <Link to="/adhesion" className={pathname === '/adhesion' ? 'on' : ''}>Faire partie du Daara</Link>}
           </nav>
         )}
       </header>
@@ -142,6 +145,7 @@ export default function PublicLayout() {
           <div className="foot-social"><Socials /></div>
           <div className="foot-legal">
             © {new Date().getFullYear()} {name}. Tous droits réservés.
+            {!user && <Link to="/adhesion">Faire partie du Daara</Link>}
             <Link to="/admin">Espace des responsables</Link>
           </div>
         </div>

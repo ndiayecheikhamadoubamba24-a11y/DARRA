@@ -10,6 +10,7 @@ import { useApi, useDocumentTitle } from '../../lib/useApi'
 interface Dash {
   unread_messages: number
   posts_published: number
+  pending_requests?: number
   period?: string
   monthly_fee?: number
   collected_this_month?: number
@@ -51,6 +52,12 @@ export default function Dashboard() {
         {finance && <button className="btn btn-gold btn-lg" onClick={() => setPaying(true)}>+ Enregistrer un paiement</button>}
         {can('editeur') && <Link to="/admin/publications/nouvelle" className="btn btn-ghost btn-lg">+ Publier</Link>}
       </div>
+
+      {!!data.pending_requests && (
+        <Link to="/admin/adhesions" className="alert alert-info" style={{ display: 'block', marginBottom: 16 }}>
+          <strong>{data.pending_requests} demande{data.pending_requests > 1 ? 's' : ''} d'adhésion à examiner</strong> →
+        </Link>
+      )}
 
       {finance && (
         <>

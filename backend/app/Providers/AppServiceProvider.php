@@ -46,7 +46,7 @@ class AppServiceProvider extends ServiceProvider
             return (new MailMessage)
                 ->subject("Nouveau mot de passe · {$site}")
                 ->greeting("Bonjour {$user->name},")
-                ->line("Vous avez demandé à choisir un nouveau mot de passe pour l'espace des responsables de {$site}.")
+                ->line("Vous avez demandé à choisir un nouveau mot de passe pour votre compte {$site}.")
                 ->action('Choisir un nouveau mot de passe', $url)
                 ->line('Ce lien est valable pendant 1 heure et ne peut servir qu\'une seule fois.')
                 ->line("Si vous n'êtes pas à l'origine de cette demande, ignorez simplement cet e-mail : votre mot de passe actuel reste valable.")

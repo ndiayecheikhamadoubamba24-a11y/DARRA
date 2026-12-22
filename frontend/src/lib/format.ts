@@ -50,5 +50,5 @@ export const toLocalInput = (d?: string | null) => {
 export const fromLocalInput = (v: string) => (v ? new Date(v).toISOString() : '')
 
 export const STATUS_LABEL = { a_jour: 'À jour', en_retard: 'En retard', inactif: 'Inactif' } as const
-export const ROLE_LABEL = { admin: 'Administrateur principal', tresorier: 'Trésorier', editeur: 'Éditeur' } as const
+export const ROLE_LABEL = { admin: 'Administrateur principal', tresorier: 'Trésorier', editeur: 'Éditeur', membre: 'Membre' } as const
 export const METHOD_LABEL = { especes: 'Espèces', virement: 'Virement', mobile_money: 'Mobile money' } as const

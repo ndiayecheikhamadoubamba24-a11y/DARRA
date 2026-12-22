@@ -52,8 +52,17 @@ Plateforme web du Daara Touba Tenerife (Dakar, Sénégal), conforme au cahier de
 | Administrateur principal (`admin`) | Tout, y compris comptes, paramètres et journal d'audit |
 | Trésorier (`tresorier`) | Membres et paiements |
 | Éditeur (`editeur`) | Actualités, activités, photos, vidéos, messages |
+| Membre (`membre`) | Son espace personnel seulement : ses cotisations et ses reçus. Aucun accès à l'administration |
 
 Aucune donnée de membre ou de cotisation n'est exposée par l'API publique (`/api/public/*`) — vérifié par les tests.
+
+### Adhésion et espace membre
+1. Le bouton « Se connecter » ouvre `/connexion` : se connecter avec son compte, ou « Faire partie du Daara » (`/adhesion`).
+2. La demande arrive dans « Demandes d'adhésion » (administrateur principal). Aucun compte n'existe avant l'acceptation.
+3. En acceptant, l'administrateur crée la fiche membre ou relie la demande à une fiche existante, ce qui garde l'historique des cotisations.
+4. Le membre se connecte avec l'e-mail et le mot de passe choisis dans sa demande et arrive sur `/mon-espace`.
+
+La personne est prévenue par e-mail si l'envoi est configuré ; un bouton WhatsApp avec le message prêt est aussi proposé.
 
 ## Installation en local
 

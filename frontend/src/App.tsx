@@ -26,6 +26,9 @@ import Users from './pages/admin/Users'
 import AdminVideos from './pages/admin/Videos'
 import About from './pages/public/About'
 import Activities from './pages/public/Activities'
+import Join from './pages/public/Join'
+import MySpace from './pages/public/MySpace'
+import Requests from './pages/admin/Requests'
 import Contact from './pages/public/Contact'
 import Home from './pages/public/Home'
 import NotFound from './pages/public/NotFound'
@@ -52,10 +55,13 @@ export default function App() {
                 <Route path="photos/:slug" element={<AlbumPage />} />
                 <Route path="videos" element={<Videos />} />
                 <Route path="contact" element={<Contact />} />
+                <Route path="adhesion" element={<Join />} />
+                <Route path="mon-espace" element={<MySpace />} />
                 <Route path="*" element={<NotFound />} />
               </Route>
 
-              <Route path="admin/connexion" element={<Login />} />
+              <Route path="connexion" element={<Login />} />
+              <Route path="admin/connexion" element={<Navigate to="/connexion" replace />} />
               <Route path="admin/mot-de-passe-oublie" element={<ForgotPassword />} />
               <Route path="admin/nouveau-mot-de-passe" element={<ResetPassword />} />
               <Route path="admin" element={<AdminLayout />}>
@@ -75,6 +81,7 @@ export default function App() {
                 <Route path="activites" element={<RequireRole roles={['editeur']}><Highlights key="activity" placement="activity" /></RequireRole>} />
                 <Route path="bureau" element={<RequireRole roles={['editeur']}><Team /></RequireRole>} />
                 <Route path="messages" element={<RequireRole roles={['editeur']}><Messages /></RequireRole>} />
+                <Route path="adhesions" element={<RequireRole roles={[]}><Requests /></RequireRole>} />
                 <Route path="utilisateurs" element={<RequireRole roles={[]}><Users /></RequireRole>} />
                 <Route path="parametres" element={<RequireRole roles={[]}><Settings /></RequireRole>} />
                 <Route path="journal" element={<RequireRole roles={[]}><Audit /></RequireRole>} />

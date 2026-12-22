@@ -13,18 +13,25 @@ export default function AdminLayout() {
   const { user, loading, logout, can } = useAuth()
   const [open, setOpen] = useState(false)
   const { pathname } = useLocation()
-  const { data: dash } = useApi<{ unread_messages: number }>(user ? `/admin/dashboard?nav=${pathname.startsWith('/admin/messages') ? pathname : ''}` : null)
+  const staff = !!user && user.role !== 'membre'
+  const { data: dash, reload } = useApi<{ unread_messages: number; pending_requests?: number }>(staff ? `/admin/dashboard?nav=${pathname.startsWith('/admin/messages') ? pathname : ''}` : null)
 
   useEffect(() => setOpen(false), [pathname])
+  useEffect(() => {
+    window.addEventListener('daara:counts', reload)
+    return () => window.removeEventListener('daara:counts', reload)
+  }, [reload])
 
   if (loading) return <Spinner />
-  if (!user) return <Navigate to="/admin/connexion" replace state={{ from: pathname }} />
+  if (!user) return <Navigate to="/connexion" replace state={{ from: pathname }} />
+  if (!staff) return <Navigate to="/mon-espace" replace />
 
   const groups: { title: string; items: Item[] }[] = [
     { title: '', items: [{ to: '/admin', label: 'Tableau de bord', icon: '◧', roles: ['tresorier', 'editeur'], end: true }] },
     {
       title: 'Cotisations',
       items: [
+        { to: '/admin/adhesions', label: "Demandes d'adhésion", icon: '📝', roles: [], count: dash?.pending_requests },
         { to: '/admin/membres', label: 'Membres', icon: '👥', roles: ['tresorier'] },
         { to: '/admin/paiements', label: 'Paiements', icon: '💶', roles: ['tresorier'] },
         { to: '/admin/rappels', label: 'Rappels WhatsApp', icon: '💬', roles: ['tresorier'] },
@@ -80,6 +87,7 @@ export default function AdminLayout() {
         <div style={{ color: '#9fbcad', fontSize: '.8rem', marginBottom: 8 }}>{ROLE_LABEL[user.role]}</div>
         <div className="row" style={{ gap: 14 }}>
           <Link to="/admin/compte">Mon compte</Link>
+          {user.has_member && <Link to="/mon-espace">Mes cotisations</Link>}
           <a href="/" target="_blank" rel="noreferrer">Voir le site</a>
           <button className="link-btn" onClick={logout}>Déconnexion</button>
         </div>

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Contribution;
 use App\Models\ContactMessage;
 use App\Models\Member;
+use App\Models\MembershipRequest;
 use App\Models\Post;
 use App\Services\MemberStatus;
 use Illuminate\Http\Request;
@@ -19,6 +20,10 @@ class DashboardController extends Controller
             'unread_messages' => ContactMessage::whereNull('read_at')->count(),
             'posts_published' => Post::published()->count(),
         ];
+
+        if ($user->hasRole('admin')) {
+            $result['pending_requests'] = MembershipRequest::where('status', MembershipRequest::PENDING)->count();
+        }
 
         if (! $user->hasRole('admin', 'tresorier')) {
             return $result;
