@@ -36,7 +36,9 @@ class DatabaseSeeder extends Seeder
             'tagline' => 'Dakar, Sénégal',
             'welcome_title' => 'Bienvenue au Daara Touba Tenerife',
             'welcome_text' => "Une communauté unie autour de la foi, du savoir et de l'entraide, au cœur de Dakar.",
-            'about_history' => "Le Daara Touba Tenerife rassemble les fidèles de la communauté mouride installés à Tenerife, aux Îles Canaries.\n\nCe texte peut être modifié depuis l'espace d'administration, rubrique Paramètres.",
+            'about_history' => "Le Daara Touba Tenerife rassemble à Dakar les fidèles de la communauté mouride autour de l'enseignement de Cheikh Ahmadou Bamba : la foi, le travail et la solidarité.
+
+Nous nous retrouvons pour la lecture du Coran et des khassaïdes, l'éducation des enfants et l'entraide entre les membres.",
             'about_values' => "Foi et spiritualité\nTravail et dignité\nSolidarité et entraide\nTransmission du savoir",
             'about_mission' => "Réunir la communauté, transmettre les enseignements, organiser les activités religieuses et culturelles, et soutenir chacun de ses membres.",
             'about_organization' => "Le Daara est animé par un bureau de responsables : un responsable principal, un trésorier chargé des cotisations et une équipe chargée de la communication.",
@@ -57,5 +59,7 @@ class DatabaseSeeder extends Seeder
             Setting::firstOrCreate(['key' => $key], ['value' => $value]);
         }
         cache()->forget('settings');
+
+        $this->call(MediaSeeder::class);
     }
 }

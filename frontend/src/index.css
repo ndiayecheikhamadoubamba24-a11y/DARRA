@@ -440,3 +440,5 @@ label.btn { cursor: pointer; }
   .medallion, .medallion-shadow, .ring, .cube, .star { animation: none !important; }
   .reveal-3d { opacity: 1; transform: none; }
 }
+
+.hero.hero-photo { background-position: center 18%; }

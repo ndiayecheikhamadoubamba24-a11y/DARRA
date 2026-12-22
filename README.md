@@ -2,7 +2,7 @@
 
 # Daara Touba Tenerife — plateforme vitrine et gestion des cotisations
 
-Plateforme web du Daara Touba Tenerife (Îles Canaries, Espagne), conforme au cahier des charges v1.0 (décembre 2026).
+Plateforme web du Daara Touba Tenerife (Dakar, Sénégal), conforme au cahier des charges v1.0 (décembre 2026).
 
 - **Site vitrine public** : Accueil, Qui sommes-nous (histoire, valeurs et présentation du bureau), Activités, Photos, Vidéos, Contact. Pensé d'abord pour le téléphone, aux couleurs du Sénégal.
 - **Publications avec photos et vidéos** : chaque actualité ou activité peut avoir une image de couverture, une galerie de photos et des vidéos de la vidéothèque.

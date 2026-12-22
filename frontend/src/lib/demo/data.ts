@@ -77,7 +77,7 @@ export function buildDemoDb() {
   ]
 
   const messages = [
-    { id: 1, name: 'Lamine (visiteur fictif)', email: 'lamine@example.org', phone: null, message: "Assalamou alaykoum, je viens d'arriver à Tenerife. Comment puis-je rejoindre le Daara ?", read_at: null, created_at: addDays(-1, 18).toISOString() },
+    { id: 1, name: 'Lamine (visiteur fictif)', email: 'lamine@example.org', phone: null, message: "Assalamou alaykoum, je viens d'arriver à Dakar. Comment puis-je rejoindre le Daara ?", read_at: null, created_at: addDays(-1, 18).toISOString() },
     { id: 2, name: 'Association culturelle (fictive)', email: 'contact@example.org', phone: null, message: 'Bonjour, nous aimerions vous inviter à notre journée interculturelle du mois prochain.', read_at: addDays(-4).toISOString(), created_at: addDays(-6, 10).toISOString() },
   ]
 
@@ -86,7 +86,7 @@ export function buildDemoDb() {
     tagline: 'Dakar, Sénégal',
     welcome_title: 'Bienvenue au Daara Touba Tenerife',
     welcome_text: "Une communauté unie autour de la foi, du savoir et de l'entraide, au cœur de Dakar.",
-    about_history: "Le Daara Touba Tenerife rassemble les fidèles de la communauté mouride installés à Tenerife, aux Îles Canaries.\n\nLe Daara perpétue à Dakar l'enseignement de Cheikh Ahmadou Bamba : la foi, le travail et la solidarité.",
+    about_history: "Le Daara Touba Tenerife rassemble à Dakar les fidèles de la communauté mouride autour de l'enseignement de Cheikh Ahmadou Bamba : la foi, le travail et la solidarité.\n\nNous nous retrouvons pour la lecture du Coran et des khassaïdes, l'éducation des enfants et l'entraide entre les membres.",
     about_values: 'Foi et spiritualité\nTravail et dignité\nSolidarité et entraide\nTransmission du savoir',
     about_mission: 'Réunir la communauté, transmettre les enseignements, organiser les activités religieuses et culturelles, et soutenir chacun de ses membres.',
     about_organization: 'Le Daara est animé par un bureau : un responsable principal, un trésorier chargé des cotisations et une équipe chargée de la communication.',
