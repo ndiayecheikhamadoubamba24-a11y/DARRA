@@ -1,14 +1,14 @@
 import { Hero3D, Medallion3D } from '../../components/Depth3D'
 import { Link } from 'react-router-dom'
+import PhotoWall, { Carousel3D, Slideshow } from '../../components/PhotoWall'
 import PostCard from '../../components/PostCard'
 import { Spinner } from '../../components/ui'
 import VideoCard from '../../components/VideoCard'
-import { fmtDate } from '../../lib/format'
-import { Logo, useSetting } from '../../lib/settings'
-import type { Album, Post, Video } from '../../lib/types'
+import { useSetting } from '../../lib/settings'
+import type { Album, Photo, Post, Video } from '../../lib/types'
 import { useApi, useDocumentTitle } from '../../lib/useApi'
 
-interface HomeData { news: Post[]; upcoming: Post[]; albums: Album[]; videos: Video[] }
+interface HomeData { news: Post[]; upcoming: Post[]; albums: Album[]; photos: Photo[]; videos: Video[] }
 
 export default function Home() {
   useDocumentTitle('')
@@ -17,10 +17,13 @@ export default function Home() {
   const text = useSetting('welcome_text', "Une communauté unie autour de la foi, du savoir et de l'entraide.")
   const tagline = useSetting('tagline', 'Dakar, Sénégal')
   const heroImage = useSetting('hero_image_url')
+  const photos = data?.photos ?? []
+  const slides = [...new Set([heroImage, ...photos.map((p) => p.url)].filter(Boolean) as string[])]
 
   return (
     <>
-      <Hero3D className={`hero ${heroImage ? 'hero-photo' : ''}`} style={heroImage ? { backgroundImage: `linear-gradient(100deg, rgb(8 59 39 / 92%) 0%, rgb(8 59 39 / 70%) 55%, rgb(8 59 39 / 35%) 100%), url("${heroImage}")` } : undefined}>
+      <Hero3D className={`hero ${slides.length ? 'hero-slides' : ''}`}>
+        {slides.length > 0 && <Slideshow images={slides} />}
         <div className="container">
           <div>
             <div className="arabic" lang="ar" dir="rtl">دار طوبا طنريف</div>
@@ -33,11 +36,23 @@ export default function Home() {
               <Link to="/qui-sommes-nous" className="btn btn-lg" style={{ background: 'rgb(255 255 255 / 12%)' }}>Découvrir le Daara</Link>
             </div>
           </div>
-          <Medallion3D alt="Logo du Daara Touba Tenerife" />
+          {photos.length > 1 ? <Carousel3D photos={photos} /> : <Medallion3D alt="Logo du Daara Touba Tenerife" />}
         </div>
       </Hero3D>
 
       {loading && <Spinner />}
+
+      {photos.length > 0 && (
+        <section className="section">
+          <div className="container">
+            <div className="section-head">
+              <div><div className="eyebrow">Galerie</div><h2>En images</h2></div>
+              <Link to="/photos" className="btn btn-ghost btn-sm">Toutes les photos →</Link>
+            </div>
+            <PhotoWall photos={photos} />
+          </div>
+        </section>
+      )}
 
       {data && data.upcoming.length > 0 && (
         <section className="section section-alt">
@@ -63,30 +78,6 @@ export default function Home() {
             ) : (
               <p className="muted">Les actualités du Daara apparaîtront ici.</p>
             )}
-          </div>
-        </section>
-      )}
-
-      {data && data.albums.length > 0 && (
-        <section className="section section-alt">
-          <div className="container">
-            <div className="section-head">
-              <div><div className="eyebrow">Galerie</div><h2>En images</h2></div>
-              <Link to="/photos" className="btn btn-ghost btn-sm">Tous les albums →</Link>
-            </div>
-            <div className="cards">
-              {data.albums.map((a) => (
-                <Link key={a.id} to={`/photos/${a.slug}`} className="card post-card">
-                  <div className="thumb">
-                    {a.cover ? <img src={a.cover.url} alt="" loading="lazy" /> : <div className="ph"><Logo alt="" /></div>}
-                  </div>
-                  <div className="card-body">
-                    <h3>{a.title}</h3>
-                    <div className="muted small">{fmtDate(a.event_date)} · {a.photos_count} photo{a.photos_count === 1 ? '' : 's'}</div>
-                  </div>
-                </Link>
-              ))}
-            </div>
           </div>
         </section>
       )}

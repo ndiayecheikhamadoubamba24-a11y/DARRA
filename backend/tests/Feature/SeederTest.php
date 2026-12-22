@@ -29,4 +29,19 @@ class SeederTest extends TestCase
         $public = $this->getJson('/api/public/settings')->json();
         $this->assertStringContainsString('01-grande-mosquee-touba.jpg', $public['hero_image_url']);
     }
+
+    public function test_home_shows_photos_directly_and_no_sample_video(): void
+    {
+        Storage::fake('public');
+        $this->seed();
+        $this->seed(\Database\Seeders\DemoSeeder::class);
+
+        $home = $this->getJson('/api/public/home')->assertOk()->json();
+        $this->assertCount(9, $home['photos']);
+        $this->assertSame('Grande Mosquée de Touba', $home['photos'][0]['caption']);
+        $this->assertCount(0, $home['videos']);
+
+        $all = $this->getJson('/api/public/photos')->assertOk()->json();
+        $this->assertSame(9, $all['total']);
+    }
 }

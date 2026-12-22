@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\Public;
 use App\Http\Controllers\Controller;
 use App\Models\Album;
 use App\Models\ContactMessage;
+use App\Models\Photo;
 use App\Models\Post;
 use App\Models\Setting;
 use App\Models\TeamMember;
@@ -28,8 +29,23 @@ class SiteController extends Controller
             'upcoming' => Post::published()->where('type', 'activite')
                 ->where('event_date', '>=', now()->startOfDay())->orderBy('event_date')->limit(3)->get(),
             'albums' => Album::published()->with('cover')->withCount('photos')->latest('event_date')->limit(4)->get(),
-            'videos' => Video::published()->latest('published_at')->limit(2)->get(),
+            'photos' => $this->photoQuery()->limit(40)->get(),
+            'videos' => Video::published()->latest('published_at')->limit(4)->get(),
         ];
+    }
+
+    /** Toutes les photos publiées, montrées directement sur le site (sans passer par un album). */
+    public function photos()
+    {
+        return $this->photoQuery()->paginate(60);
+    }
+
+    private function photoQuery()
+    {
+        return Photo::whereHas('album', fn ($q) => $q->published())
+            ->join('albums', 'albums.id', '=', 'photos.album_id')
+            ->orderByDesc('albums.event_date')->orderByDesc('albums.id')->orderBy('photos.position')->orderBy('photos.id')
+            ->select('photos.*');
     }
 
     /** Le bureau du Daara (page « Qui sommes-nous »). */

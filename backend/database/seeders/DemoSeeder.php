@@ -2,12 +2,10 @@
 
 namespace Database\Seeders;
 
-use App\Models\Album;
 use App\Models\Contribution;
 use App\Models\Member;
 use App\Models\Post;
 use App\Models\User;
-use App\Models\Video;
 use Illuminate\Database\Seeder;
 
 /**
@@ -67,14 +65,6 @@ class DemoSeeder extends Seeder
                 'excerpt' => 'Collecte et distribution de repas.', 'body' => 'Merci à tous les bénévoles.',
                 'event_date' => now()->subDays(20)->setTime(10, 0), 'location' => 'Parcelles Assainies, Dakar',
                 'published_at' => now()->subDays(25), 'author_id' => $admin->id]);
-        }
-        if (! Album::exists()) {
-            Album::create(['title' => 'Magal de Touba', 'slug' => 'magal-de-touba', 'description' => 'Célébration à Dakar.',
-                'event_date' => now()->subMonths(2), 'published_at' => now()->subMonths(2)]);
-        }
-        if (! Video::exists()) {
-            Video::create(['title' => 'Exemple de vidéo', 'description' => 'Remplacez-la par une vidéo du Daara.',
-                'youtube_id' => 'aqz-KE-bpKQ', 'published_at' => now()->subDays(3)]);
         }
     }
 }

@@ -72,9 +72,7 @@ export function buildDemoDb() {
   // Pas d'images de démonstration : les vraies photos seront envoyées par les responsables.
   const albums: any[] = []
 
-  const videos = [
-    { id: 1, title: 'Exemple de vidéo (à remplacer par une vidéo du Daara)', description: 'Les vidéos YouTube du Daara s\'affichent ici.', youtube_id: 'aqz-KE-bpKQ', file_url: null, published_at: addDays(-5).toISOString() },
-  ]
+  const videos: any[] = []
 
   const messages = [
     { id: 1, name: 'Lamine (visiteur fictif)', email: 'lamine@example.org', phone: null, message: "Assalamou alaykoum, je viens d'arriver à Dakar. Comment puis-je rejoindre le Daara ?", read_at: null, created_at: addDays(-1, 18).toISOString() },

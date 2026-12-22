@@ -13,6 +13,7 @@ Route::prefix('public')->group(function () {
     Route::get('home', [SiteController::class, 'home']);
     Route::get('posts', [SiteController::class, 'posts']);
     Route::get('posts/{slug}', [SiteController::class, 'post']);
+    Route::get('photos', [SiteController::class, 'photos']);
     Route::get('albums', [SiteController::class, 'albums']);
     Route::get('albums/{slug}', [SiteController::class, 'album']);
     Route::get('videos', [SiteController::class, 'videos']);

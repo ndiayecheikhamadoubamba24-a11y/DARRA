@@ -1,42 +1,37 @@
-import { Logo } from '../../lib/settings'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import Lightbox from '../../components/Lightbox'
+import PhotoWall from '../../components/PhotoWall'
 import { Empty, Spinner } from '../../components/ui'
 import { fmtDate } from '../../lib/format'
-import type { Album, Paginated } from '../../lib/types'
+import type { Album, Paginated, Photo } from '../../lib/types'
 import { useApi, useDocumentTitle } from '../../lib/useApi'
 import NotFound from './NotFound'
 
 export function Albums() {
   useDocumentTitle('Photos')
-  const { data, loading } = useApi<Paginated<Album>>('/public/albums')
+  const [page, setPage] = useState(1)
+  const { data, loading } = useApi<Paginated<Photo>>(`/public/photos?page=${page}`)
   return (
     <>
       <div className="page-hero">
         <div className="container">
           <div className="eyebrow" style={{ color: 'var(--gold-500)' }}>Galerie</div>
           <h1>Photos</h1>
-          <p>Nos albums, classés par événement.</p>
+          <p>Touba, nos guides et la vie du Daara en images.</p>
         </div>
       </div>
       <section className="section">
         <div className="container">
-          {loading && <Spinner />}
-          {data && !data.data.length && <Empty>Les albums photos apparaîtront ici.</Empty>}
-          <div className="cards">
-            {data?.data.map((a) => (
-              <Link key={a.id} to={`/photos/${a.slug}`} className="card post-card">
-                <div className="thumb">
-                  {a.cover ? <img src={a.cover.url} alt="" loading="lazy" /> : <div className="ph"><Logo alt="" /></div>}
-                </div>
-                <div className="card-body">
-                  <h3>{a.title}</h3>
-                  <div className="muted small">{fmtDate(a.event_date)} · {a.photos_count} photo{a.photos_count === 1 ? '' : 's'}</div>
-                </div>
-              </Link>
-            ))}
-          </div>
+          {loading && !data && <Spinner />}
+          {data && !data.data.length && <Empty>Les photos du Daara apparaîtront ici.</Empty>}
+          {data && <PhotoWall photos={data.data} />}
+          {data && data.last_page > 1 && (
+            <div className="row" style={{ justifyContent: 'center', marginTop: 24 }}>
+              <button className="btn btn-ghost" disabled={page <= 1} onClick={() => { setPage(page - 1); window.scrollTo(0, 0) }}>← Précédentes</button>
+              <button className="btn btn-ghost" disabled={page >= data.last_page} onClick={() => { setPage(page + 1); window.scrollTo(0, 0) }}>Suivantes →</button>
+            </div>
+          )}
         </div>
       </section>
     </>
