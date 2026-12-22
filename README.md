@@ -179,3 +179,7 @@ Réalisé par Cheickh Amadou Bamba Ndiaye — Génie Informatique, Dakar.
 - Les dessins des activités et les lanternes (`public/3d/*.webp`) sont des images produites par `frontend/src/three/objects.ts` (`renderObjects`). Une photo envoyée dans l'administration remplace le dessin.
 - « Nos activités », la citation, le slogan et les textes se modifient dans l'espace des responsables.
 - En développement, si le port 8000 est déjà pris : `php artisan serve --port=8010` et `API_PROXY=http://localhost:8010` dans `frontend/.env.local`.
+
+## Logo
+
+Le dessin d'origine est `frontend/design/logo.svg` (version image en grand : `logo-1024.png`). Les fichiers utilisés par défaut sont `frontend/public/logo.png` et `backend/public/logo.png` ; un logo envoyé dans « Paramètres du site » les remplace sur le site et sur les reçus.

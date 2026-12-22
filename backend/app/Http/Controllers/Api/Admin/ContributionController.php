@@ -9,6 +9,7 @@ use App\Models\Member;
 use App\Models\Setting;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class ContributionController extends Controller
@@ -98,12 +99,16 @@ class ContributionController extends Controller
     {
         $contribution->load(['member', 'recorder']);
         $settings = Setting::allValues();
-        $logo = public_path('logo.png');
+        // Logo envoyé dans les paramètres, sinon celui d'origine.
+        $custom = $settings['logo_path'] ?? null;
+        $logo = $custom && Storage::disk('public')->exists($custom)
+            ? Storage::disk('public')->path($custom)
+            : public_path('logo.png');
 
         $pdf = Pdf::loadView('pdf.receipt', [
             'c' => $contribution,
             'settings' => $settings,
-            'logo' => is_file($logo) ? 'data:image/png;base64,'.base64_encode(file_get_contents($logo)) : null,
+            'logo' => is_file($logo) ? 'data:'.mime_content_type($logo).';base64,'.base64_encode(file_get_contents($logo)) : null,
         ])->setPaper('a5');
 
         return $pdf->download("recu-{$contribution->receipt_number}.pdf");
