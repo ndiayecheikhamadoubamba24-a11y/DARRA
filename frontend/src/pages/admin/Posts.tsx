@@ -12,37 +12,58 @@ const pubState = (p: Post) =>
     : new Date(p.published_at) > new Date() ? <span className="badge badge-gold">Programmé {fmtDateTime(p.published_at)}</span>
       : <span className="badge badge-ok">En ligne</span>
 
-export function PostList() {
-  useDocumentTitle('Publications')
+type Kind = Post['type']
+
+const TEXTS = {
+  actualite: {
+    base: '/admin/publications', title: 'Actualités', intro: 'Les nouvelles et les annonces du Daara.', add: '+ Nouvelle actualité',
+    create: 'Nouvelle actualité', edit: "Modifier l'actualité", back: '← Actualités', empty: 'Aucune actualité. Cliquez sur « Nouvelle actualité » pour commencer.',
+    remove: 'Supprimer définitivement cette actualité ?', removed: 'Actualité supprimée.', online: 'Actualité en ligne.',
+  },
+  activite: {
+    base: '/admin/evenements', title: 'Événements', intro: "Le prochain événement s'affiche tout seul en haut de l'accueil. Une fois la date passée, il va dans « Passés ».", add: '+ Nouvel événement',
+    create: 'Nouvel événement', edit: "Modifier l'événement", back: '← Événements', empty: 'Aucun événement. Cliquez sur « Nouvel événement » pour annoncer le premier.',
+    remove: 'Supprimer définitivement cet événement ?', removed: 'Événement supprimé.', online: 'Événement en ligne.',
+  },
+} as const
+
+const eventState = (p: Post) => {
+  if (!p.event_date) return null
+  const midnight = new Date()
+  midnight.setHours(0, 0, 0, 0)
+  return new Date(p.event_date) >= midnight ? <span className="badge badge-gold">À venir</span> : <span className="badge badge-off">Passé</span>
+}
+
+export function PostList({ kind }: { kind: Kind }) {
+  const t = TEXTS[kind]
+  const isEvent = kind === 'activite'
+  useDocumentTitle(t.title)
   const [page, setPage] = useState(1)
-  const [type, setType] = useState('')
-  const { data, loading } = useApi<Paginated<Post>>(`/admin/posts?page=${page}&type=${type}`)
+  const { data, loading, error } = useApi<Paginated<Post>>(`/admin/posts?page=${page}&type=${kind}`)
   return (
     <>
       <div className="page-title">
-        <h1>Actualités & activités</h1>
+        <div><h1>{t.title}</h1><div className="muted">{t.intro}</div></div>
         <span className="spacer" />
-        <Link to="/admin/publications/nouvelle" className="btn">+ Nouvelle publication</Link>
+        <Link to={`${t.base}/${isEvent ? 'nouveau' : 'nouvelle'}`} className="btn">{t.add}</Link>
       </div>
-      <div className="tabs" style={{ marginBottom: 16 }}>
-        {[['', 'Tout'], ['actualite', 'Actualités'], ['activite', 'Activités']].map(([k, l]) => (
-          <button key={k} className={type === k ? 'on' : ''} onClick={() => { setType(k); setPage(1) }}>{l}</button>
-        ))}
-      </div>
+      <ErrorBox error={error} />
       {loading && !data && <Spinner />}
-      {data && !data.data.length && <Empty>Aucune publication. Cliquez sur « Nouvelle publication » pour commencer.</Empty>}
+      {data && !data.data.length && <Empty>{t.empty}</Empty>}
       {data && data.data.length > 0 && (
         <div className="card table-wrap">
           <table className="table responsive">
-            <thead><tr><th>Titre</th><th>Type</th><th>État</th><th>Date de l'activité</th><th /></tr></thead>
+            <thead><tr><th>Titre</th>{isEvent && <><th>Date</th><th>Lieu</th></>}<th>État</th><th /></tr></thead>
             <tbody>
               {data.data.map((p) => (
                 <tr key={p.id}>
-                  <td data-label="Titre"><Link to={`/admin/publications/${p.id}`}><strong>{p.title}</strong></Link></td>
-                  <td data-label="Type">{p.type === 'activite' ? 'Activité' : 'Actualité'}</td>
-                  <td data-label="État">{pubState(p)}</td>
-                  <td data-label="Date">{p.event_date ? fmtDateTime(p.event_date) : '—'}</td>
-                  <td style={{ textAlign: 'right' }}><Link to={`/admin/publications/${p.id}`} className="btn btn-ghost btn-sm">Modifier</Link></td>
+                  <td data-label="Titre"><Link to={`${t.base}/${p.id}`}><strong>{p.title}</strong></Link></td>
+                  {isEvent && <>
+                    <td data-label="Date">{p.event_date ? fmtDateTime(p.event_date) : '—'}</td>
+                    <td data-label="Lieu">{p.location || '—'}</td>
+                  </>}
+                  <td data-label="État">{pubState(p)} {eventState(p)}</td>
+                  <td style={{ textAlign: 'right' }}><Link to={`${t.base}/${p.id}`} className="btn btn-ghost btn-sm">Modifier</Link></td>
                 </tr>
               ))}
             </tbody>
@@ -54,20 +75,22 @@ export function PostList() {
   )
 }
 
-export function PostEdit() {
+export function PostEdit({ kind }: { kind: Kind }) {
   const { id } = useParams()
   const isNew = !id
-  const { data: post, loading } = useApi<Post>(isNew ? null : `/admin/posts/${id}`)
+  const { data: post, loading, error } = useApi<Post>(isNew ? null : `/admin/posts/${id}`)
   if (!isNew && loading) return <Spinner />
-  return <PostForm key={post?.id ?? 'new'} post={post} />
+  if (error) return <ErrorBox error={error} />
+  return <PostForm key={post?.id ?? `new-${kind}`} post={post} kind={post?.type ?? kind} />
 }
 
-function PostForm({ post }: { post: Post | null }) {
-  useDocumentTitle(post ? 'Modifier la publication' : 'Nouvelle publication')
+function PostForm({ post, kind }: { post: Post | null; kind: Kind }) {
+  const t = TEXTS[kind]
+  const isEvent = kind === 'activite'
+  useDocumentTitle(post ? t.edit : t.create)
   const nav = useNavigate()
   const toast = useToast()
   const [form, setForm] = useState({
-    type: post?.type ?? 'actualite',
     title: post?.title ?? '',
     excerpt: post?.excerpt ?? '',
     body: post?.body ?? '',
@@ -99,12 +122,12 @@ function PostForm({ post }: { post: Post | null }) {
     setBusy(true)
     setError(null)
     const fd = new FormData()
-    fd.append('type', form.type)
+    fd.append('type', kind)
     fd.append('title', form.title)
     fd.append('excerpt', form.excerpt)
     fd.append('body', form.body)
-    fd.append('event_date', form.type === 'activite' ? fromLocalInput(form.event_date) : '')
-    fd.append('location', form.type === 'activite' ? form.location : '')
+    fd.append('event_date', isEvent ? fromLocalInput(form.event_date) : '')
+    fd.append('location', isEvent ? form.location : '')
     fd.append('published_at', publishedAt())
     if (cover) fd.append('cover', cover)
     if (removeCover) fd.append('remove_cover', '1')
@@ -115,8 +138,8 @@ function PostForm({ post }: { post: Post | null }) {
     try {
       if (post) await api.put(`/admin/posts/${post.id}`, fd)
       else await api.post('/admin/posts', fd)
-      toast(publishMode === 'draft' ? 'Brouillon enregistré.' : publishMode === 'later' ? 'Publication programmée.' : 'Publication en ligne.')
-      nav('/admin/publications')
+      toast(publishMode === 'draft' ? 'Brouillon enregistré.' : publishMode === 'later' ? 'Publication programmée.' : t.online)
+      nav(t.base)
     } catch (err) {
       setError(err)
       setBusy(false)
@@ -125,17 +148,17 @@ function PostForm({ post }: { post: Post | null }) {
   }
 
   const remove = async () => {
-    if (!post || !confirm('Supprimer définitivement cette publication ?')) return
+    if (!post || !confirm(t.remove)) return
     await api.del(`/admin/posts/${post.id}`)
-    toast('Publication supprimée.')
-    nav('/admin/publications')
+    toast(t.removed)
+    nav(t.base)
   }
 
   const previewPost: Post = {
     id: 0, slug: '', cover_url: removeCover ? null : coverPreview, author: null,
-    type: form.type as Post['type'], title: form.title || 'Titre', excerpt: form.excerpt, body: form.body,
-    event_date: form.type === 'activite' && form.event_date ? fromLocalInput(form.event_date) : null,
-    location: form.type === 'activite' ? form.location : null, published_at: publishedAt() || new Date().toISOString(),
+    type: kind, title: form.title || 'Titre', excerpt: form.excerpt, body: form.body,
+    event_date: isEvent && form.event_date ? fromLocalInput(form.event_date) : null,
+    location: isEvent ? form.location : null, published_at: publishedAt() || new Date().toISOString(),
     photos: [
       ...(post?.photos ?? []).filter((p) => !removedPhotoIds.includes(p.id)),
       ...newPhotos.map((f, i) => ({ id: -i - 1, url: URL.createObjectURL(f), caption: null })),
@@ -145,9 +168,9 @@ function PostForm({ post }: { post: Post | null }) {
 
   return (
     <>
-      <Link to="/admin/publications" className="small">← Publications</Link>
+      <Link to={t.base} className="small">{t.back}</Link>
       <div className="page-title" style={{ marginTop: 8 }}>
-        <h1>{post ? 'Modifier la publication' : 'Nouvelle publication'}</h1>
+        <h1>{post ? t.edit : t.create}</h1>
         <span className="spacer" />
         <button type="button" className="btn btn-ghost" onClick={() => setPreview((p) => !p)}>{preview ? 'Retour au formulaire' : 'Prévisualiser'}</button>
       </div>
@@ -165,20 +188,16 @@ function PostForm({ post }: { post: Post | null }) {
       ) : (
         <form onSubmit={submit} className="card card-body stack">
           <ErrorBox error={error} />
-          <div className="tabs">
-            <button type="button" className={form.type === 'actualite' ? 'on' : ''} onClick={() => setForm({ ...form, type: 'actualite' })}>Actualité</button>
-            <button type="button" className={form.type === 'activite' ? 'on' : ''} onClick={() => setForm({ ...form, type: 'activite' })}>Activité (avec date et lieu)</button>
-          </div>
           <Field label="Titre" error={fieldError(error, 'title')}>
             <input className="input" value={form.title} onChange={set('title')} required maxLength={200} />
           </Field>
-          {form.type === 'activite' && (
+          {isEvent && (
             <div className="grid-2">
-              <Field label="Date et heure de l'activité" error={fieldError(error, 'event_date')}>
-                <input className="input" type="datetime-local" value={form.event_date} onChange={set('event_date')} />
+              <Field label="Date et heure" error={fieldError(error, 'event_date')}>
+                <input className="input" type="datetime-local" value={form.event_date} onChange={set('event_date')} required />
               </Field>
               <Field label="Lieu" error={fieldError(error, 'location')}>
-                <input className="input" value={form.location} onChange={set('location')} />
+                <input className="input" value={form.location} onChange={set('location')} maxLength={200} placeholder="Ex. : Médina, Dakar" />
               </Field>
             </div>
           )}
@@ -202,7 +221,7 @@ function PostForm({ post }: { post: Post | null }) {
               {post?.cover_url && !cover && <button type="button" className="btn btn-danger btn-sm" onClick={() => setRemoveCover(true)}>Retirer l'image</button>}
             </div>
           )}
-          <Field label="Photos de la publication" hint="plusieurs images possibles, affichées en galerie sous le texte" error={fieldError(error, 'photos')}>
+          <Field label="Photos" hint="plusieurs images possibles, affichées en galerie sous le texte" error={fieldError(error, 'photos')}>
             <input className="input" type="file" accept="image/*" multiple onChange={(e) => {
               const files = Array.from(e.target.files ?? [])
               setNewPhotos((prev) => [...prev, ...files])
@@ -226,7 +245,7 @@ function PostForm({ post }: { post: Post | null }) {
             </div>
           )}
           <fieldset className="card card-body" style={{ boxShadow: 'none' }}>
-            <legend style={{ fontWeight: 700, padding: '0 6px' }}>Vidéos de la publication</legend>
+            <legend style={{ fontWeight: 700, padding: '0 6px' }}>Vidéos</legend>
             {!library?.length && <p className="muted small" style={{ margin: 0 }}>Aucune vidéo pour l'instant. Ajoutez-en dans la rubrique <Link to="/admin/videos">Vidéos</Link>, puis cochez-les ici.</p>}
             {library?.map((v) => (
               <label key={v.id} className="checkbox">

@@ -50,7 +50,8 @@ export default function Dashboard() {
         </div>
         <span className="spacer" />
         {finance && <button className="btn btn-gold btn-lg" onClick={() => setPaying(true)}>+ Enregistrer un paiement</button>}
-        {can('editeur') && <Link to="/admin/publications/nouvelle" className="btn btn-ghost btn-lg">+ Publier</Link>}
+        {can('editeur') && <Link to="/admin/evenements/nouveau" className="btn btn-ghost btn-lg">+ Événement</Link>}
+        {can('editeur') && <Link to="/admin/publications/nouvelle" className="btn btn-ghost btn-lg">+ Actualité</Link>}
       </div>
 
       {!!data.pending_requests && (
@@ -150,7 +151,7 @@ export default function Dashboard() {
           <Link to="/admin/publications" className="card stat" style={{ textDecoration: 'none' }}>
             <div className="label">Publications en ligne</div>
             <div className="value">{data.posts_published}</div>
-            <div className="sub">Actualités et activités</div>
+            <div className="sub">Actualités et événements</div>
           </Link>
         </div>
       )}

@@ -42,7 +42,8 @@ export default function AdminLayout() {
       items: [
         { to: '/admin/accueil', label: "Sections de l'accueil", icon: '🏠', roles: ['editeur'] },
         { to: '/admin/activites', label: 'Nos activités', icon: '📖', roles: ['editeur'] },
-        { to: '/admin/publications', label: 'Actualités & activités', icon: '📰', roles: ['editeur'] },
+        { to: '/admin/evenements', label: 'Événements', icon: '📅', roles: ['editeur'] },
+        { to: '/admin/publications', label: 'Actualités', icon: '📰', roles: ['editeur'] },
         { to: '/admin/albums', label: 'Photos', icon: '🖼', roles: ['editeur'] },
         { to: '/admin/videos', label: 'Vidéos', icon: '🎬', roles: ['editeur'] },
         { to: '/admin/bureau', label: 'Le bureau', icon: '🤝', roles: ['editeur'] },

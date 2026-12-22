@@ -1,7 +1,5 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import AdminLayout, { RequireRole } from './components/AdminLayout'
-import DemoBanner from './components/DemoBanner'
-import { DEMO } from './lib/api'
 import PublicLayout from './components/PublicLayout'
 import { ToastProvider } from './components/ui'
 import { AuthProvider } from './lib/auth'
@@ -43,7 +41,6 @@ export default function App() {
       <SettingsProvider>
         <AuthProvider>
           <ToastProvider>
-            {DEMO && <DemoBanner />}
             <Routes>
               <Route element={<PublicLayout />}>
                 <Route index element={<Home />} />
@@ -72,9 +69,12 @@ export default function App() {
                 <Route path="membres/:id" element={<RequireRole roles={['tresorier']}><MemberDetail /></RequireRole>} />
                 <Route path="paiements" element={<RequireRole roles={['tresorier']}><Payments /></RequireRole>} />
                 <Route path="rappels" element={<RequireRole roles={['tresorier']}><Reminders /></RequireRole>} />
-                <Route path="publications" element={<RequireRole roles={['editeur']}><PostList /></RequireRole>} />
-                <Route path="publications/nouvelle" element={<RequireRole roles={['editeur']}><PostEdit /></RequireRole>} />
-                <Route path="publications/:id" element={<RequireRole roles={['editeur']}><PostEdit /></RequireRole>} />
+                <Route path="publications" element={<RequireRole roles={['editeur']}><PostList key="actualite" kind="actualite" /></RequireRole>} />
+                <Route path="publications/nouvelle" element={<RequireRole roles={['editeur']}><PostEdit key="actualite" kind="actualite" /></RequireRole>} />
+                <Route path="publications/:id" element={<RequireRole roles={['editeur']}><PostEdit key="actualite" kind="actualite" /></RequireRole>} />
+                <Route path="evenements" element={<RequireRole roles={['editeur']}><PostList key="activite" kind="activite" /></RequireRole>} />
+                <Route path="evenements/nouveau" element={<RequireRole roles={['editeur']}><PostEdit key="activite" kind="activite" /></RequireRole>} />
+                <Route path="evenements/:id" element={<RequireRole roles={['editeur']}><PostEdit key="activite" kind="activite" /></RequireRole>} />
                 <Route path="albums" element={<RequireRole roles={['editeur']}><AlbumList /></RequireRole>} />
                 <Route path="albums/:id" element={<RequireRole roles={['editeur']}><AlbumEdit /></RequireRole>} />
                 <Route path="videos" element={<RequireRole roles={['editeur']}><AdminVideos /></RequireRole>} />

@@ -15,7 +15,11 @@ class PostController extends Controller
 {
     public function index(Request $request)
     {
-        $q = Post::with('author:id,name')->latest('id');
+        $q = Post::with('author:id,name');
+        if ($request->query('type') === 'activite') {
+            $q->orderByDesc('event_date');
+        }
+        $q->latest('id');
         if ($request->filled('type')) {
             $q->where('type', $request->query('type'));
         }
@@ -81,7 +85,8 @@ class PostController extends Controller
             'title' => [$req, 'string', 'max:200'],
             'excerpt' => ['nullable', 'string', 'max:500'],
             'body' => ['nullable', 'string', 'max:50000'],
-            'event_date' => ['nullable', 'date'],
+            // Un événement sans date ne pourrait pas s'afficher dans l'agenda.
+            'event_date' => ['nullable', 'required_if:type,activite', 'date'],
             'location' => ['nullable', 'string', 'max:200'],
             'published_at' => ['nullable', 'date'],
             'cover' => ['nullable', 'image', 'max:6144'],
@@ -91,7 +96,7 @@ class PostController extends Controller
             'remove_photo_ids.*' => ['integer'],
             'video_ids' => ['sometimes', 'array'],
             'video_ids.*' => ['integer', 'exists:videos,id'],
-        ]);
+        ], ['event_date.required_if' => "Indiquez la date et l'heure de l'événement."]);
         unset($data['cover'], $data['photos'], $data['remove_photo_ids'], $data['video_ids']);
 
         return $data;

@@ -38,7 +38,6 @@ class SeederTest extends TestCase
     {
         Storage::fake('public');
         $this->seed();
-        $this->seed(\Database\Seeders\DemoSeeder::class);
 
         $home = $this->getJson('/api/public/home')->assertOk()->json();
         $this->assertCount(9, $home['photos']);
@@ -47,5 +46,34 @@ class SeederTest extends TestCase
 
         $all = $this->getJson('/api/public/photos')->assertOk()->json();
         $this->assertSame(9, $all['total']);
+    }
+
+    public function test_fresh_install_contains_no_fictional_data(): void
+    {
+        Storage::fake('public');
+        $this->seed();
+
+        foreach (['members', 'contributions', 'posts', 'videos', 'team_members', 'contact_messages', 'membership_requests', 'reminders'] as $table) {
+            $this->assertDatabaseCount($table, 0);
+        }
+        $this->assertDatabaseCount('users', 1);
+        $home = $this->getJson('/api/public/home')->assertOk()->json();
+        $this->assertSame([], $home['upcoming']);
+        $this->assertSame([], $home['news']);
+    }
+
+    public function test_editor_manages_events(): void
+    {
+        \Laravel\Sanctum\Sanctum::actingAs(\App\Models\User::factory()->create(['role' => 'editeur']));
+        $event = ['type' => 'activite', 'title' => 'Grand Magal', 'location' => 'Touba', 'published_at' => now()->subMinute()->toISOString()];
+
+        $this->postJson('/api/admin/posts', $event)->assertJsonValidationErrors('event_date');
+        $id = $this->postJson('/api/admin/posts', $event + ['event_date' => now()->addDays(5)->toISOString()])->assertCreated()->json('id');
+        $this->getJson('/api/public/home')->assertJsonPath('upcoming.0.title', 'Grand Magal');
+        $this->putJson("/api/admin/posts/$id", ['type' => 'activite', 'event_date' => now()->subDays(5)->toISOString()])->assertOk();
+        $this->getJson('/api/public/home')->assertJsonCount(0, 'upcoming');
+        $this->getJson('/api/public/posts?type=activite&when=past')->assertJsonCount(1, 'data');
+        $this->deleteJson("/api/admin/posts/$id")->assertNoContent();
+        $this->assertDatabaseCount('posts', 0);
     }
 }

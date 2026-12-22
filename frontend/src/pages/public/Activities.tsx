@@ -6,7 +6,7 @@ import { useApi, useDocumentTitle } from '../../lib/useApi'
 
 const FILTERS = [
   { key: 'upcoming', label: 'À venir', q: 'type=activite&when=upcoming' },
-  { key: 'past', label: 'Passées', q: 'type=activite&when=past' },
+  { key: 'past', label: 'Passés', q: 'type=activite&when=past' },
   { key: 'actualite', label: 'Actualités', q: 'type=actualite' },
   { key: 'all', label: 'Tout', q: '' },
 ]
@@ -40,7 +40,7 @@ export default function Activities() {
             ))}
           </div>
           {loading && <Spinner />}
-          {data && !data.data.length && <Empty>{q ? 'Aucun résultat. Essayez un autre mot.' : 'Aucune publication pour le moment.'}</Empty>}
+          {data && !data.data.length && <Empty>{q ? 'Aucun résultat. Essayez un autre mot.' : tab === 'upcoming' ? 'Aucun événement prévu pour le moment.' : tab === 'past' ? 'Aucun événement passé.' : 'Aucune publication pour le moment.'}</Empty>}
           {data && <div className="cards">{data.data.map((p) => <PostCard key={p.id} post={p} />)}</div>}
           {data && <Pager page={data.current_page} last={data.last_page} onChange={(p) => setParams({ ...(q ? { q } : {}), ...(tab === 'actualite' ? { type: tab } : { tab }), page: String(p) })} />}
         </div>

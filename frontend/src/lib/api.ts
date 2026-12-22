@@ -1,10 +1,6 @@
 const BASE = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')
 const TOKEN_KEY = 'dtt_token'
 
-/** Version de démonstration : l'API est simulée dans le navigateur (npm run build:demo). */
-export const DEMO = import.meta.env.VITE_DEMO === 'true'
-const demoServer = () => import('./demo/server')
-
 export class ApiError extends Error {
   status: number
   errors: Record<string, string[]>
@@ -29,17 +25,6 @@ export const setUnauthorizedHandler = (fn: () => void) => {
 type Body = Record<string, unknown> | FormData | undefined
 
 async function request<T>(method: string, path: string, body?: Body): Promise<T> {
-  if (DEMO) {
-    try {
-      return (await (await demoServer()).handle(method, path, body)) as T
-    } catch (e) {
-      if (e instanceof ApiError && e.status === 401) {
-        token.clear()
-        onUnauthorized?.()
-      }
-      throw e
-    }
-  }
   const headers: Record<string, string> = { Accept: 'application/json' }
   const t = token.get()
   if (t) headers.Authorization = `Bearer ${t}`
@@ -89,19 +74,6 @@ export const api = {
 
 /** Téléchargement d'un fichier protégé (reçu PDF, export Excel). */
 export async function download(path: string, fallbackName: string) {
-  if (DEMO) {
-    const f = (await demoServer()).demoFile(path)
-    const u = URL.createObjectURL(f.blob)
-    const a = document.createElement('a')
-    a.href = u
-    if (f.open) a.target = '_blank'
-    else a.download = f.name
-    document.body.appendChild(a)
-    a.click()
-    a.remove()
-    setTimeout(() => URL.revokeObjectURL(u), 60000)
-    return
-  }
   const res = await fetch(`${BASE}/api${path}`, {
     headers: { Authorization: `Bearer ${token.get() ?? ''}` },
   })
@@ -121,7 +93,6 @@ export async function download(path: string, fallbackName: string) {
 
 /** Image protégée (photo de membre) -> URL locale. */
 export async function protectedImage(path: string): Promise<string | null> {
-  if (DEMO) return (await request<string>('GET', path).catch(() => null)) ?? null
   const res = await fetch(`${BASE}/api${path}`, {
     headers: { Authorization: `Bearer ${token.get() ?? ''}` },
   })

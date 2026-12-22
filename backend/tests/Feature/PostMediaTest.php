@@ -23,7 +23,7 @@ class PostMediaTest extends TestCase
         $v2 = Video::create(['title' => 'Brouillon', 'youtube_id' => 'aqz-KE-bpKQ']);
 
         $post = $this->post('/api/admin/posts', [
-            'type' => 'activite', 'title' => 'Journée du Daara', 'published_at' => now()->subMinute()->toIso8601String(),
+            'type' => 'activite', 'title' => 'Journée du Daara', 'event_date' => now()->addDay()->toIso8601String(), 'published_at' => now()->subMinute()->toIso8601String(),
             'cover' => UploadedFile::fake()->image('c.jpg'),
             'photos' => [UploadedFile::fake()->image('a.jpg'), UploadedFile::fake()->image('b.jpg')],
             'video_ids' => [$v1->id, $v2->id],

@@ -107,12 +107,6 @@ FRONTEND_URL=https://votre-domaine
 
 `FRONTEND_URL` sert à construire le lien de l'e-mail. En local (`MAIL_MAILER=log`), l'e-mail est écrit dans `backend/storage/logs/laravel.log`.
 
-**Données de démonstration** (12 membres fictifs, paiements, publications) — jamais en production :
-
-```bash
-php artisan migrate:fresh --seed --seeder=DemoSeeder
-```
-
 ### PostgreSQL avec Docker
 
 ```bash
@@ -150,35 +144,19 @@ Sans configuration, les rappels fonctionnent en mode « lien ». Pour l'envoi au
 Tester sans rien envoyer : `php artisan daara:rappels --force --dry-run`.
 Les conversations initiées par l'entreprise sont facturées par Meta selon le pays du destinataire.
 
-## Version de démonstration (Netlify, gratuite)
-
-Une démo complète tourne **sans serveur**, entièrement dans le navigateur, avec des données fictives
-(14 membres, paiements, actualités, albums). Les visiteurs entrent dans l'espace des responsables en un clic
-(responsable, trésorier ou éditeur). Rien n'est envoyé à un serveur : les essais restent dans le navigateur du visiteur jusqu'à « Réinitialiser la démo ».
-
-```bash
-cd frontend
-npm run build:demo        # produit le dossier frontend/dist-demo
-```
-
-Mise en ligne : créer un compte gratuit sur [netlify.com](https://app.netlify.com/drop), puis glisser-déposer
-le dossier `dist-demo` sur la page « Netlify Drop ». Le fichier `frontend/netlify.toml` permet aussi un déploiement
-automatique depuis GitHub (dossier de base : `frontend`).
-
-Différences avec la vraie plateforme : le reçu s'ouvre en page HTML (au lieu d'un PDF), l'export est un fichier CSV
-(au lieu d'Excel), les rappels WhatsApp ne ciblent aucun numéro, et les vidéos s'ajoutent par lien YouTube (pas d'envoi de fichier vidéo).
-
 ## Mise en production
+
+Une installation neuve ne contient aucun membre, paiement, événement ni actualité : seulement le compte administrateur, les réglages, les photos et les textes de présentation, tous modifiables.
 
 1. **API** : hébergement PHP (VPS, Laravel Forge, Ploi…) avec PostgreSQL et HTTPS.
    - `.env` : `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://api.votre-domaine`, `FRONTEND_URL=https://votre-domaine`, base PostgreSQL, `ADMIN_PASSWORD` fort.
    - `composer install --no-dev -o && php artisan migrate --force --seed && php artisan storage:link && php artisan optimize`
-2. **Interface** : `VITE_API_URL=https://api.votre-domaine npm run build`, puis publier `frontend/dist/` (Netlify, Vercel, ou le même serveur). Configurer la réécriture de toutes les routes vers `index.html`.
+2. **Interface** : `VITE_API_URL=https://api.votre-domaine npm run build`, puis publier `frontend/dist/` (sur le même serveur, par exemple). Configurer la réécriture de toutes les routes vers `index.html`.
 3. **Sauvegardes** : sauvegarde quotidienne de la base PostgreSQL (`pg_dump`) et du dossier `backend/storage/app`, conservées hors du serveur.
 4. Changer le mot de passe administrateur à la première connexion (menu « Mon compte »).
 
 ## Évolutions prévues
-Rappels par SMS, paiement en ligne, espace personnel des membres, objectifs de collecte, version arabe et espagnole.
+Rappels par SMS, paiement en ligne, objectifs de collecte, version en wolof et en arabe.
 
 ---
 Réalisé par Cheickh Amadou Bamba Ndiaye — Génie Informatique, Dakar.
