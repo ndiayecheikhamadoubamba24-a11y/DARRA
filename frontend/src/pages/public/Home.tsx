@@ -145,7 +145,7 @@ export default function Home() {
               </div>
               <div className="news-list">
                 {data.news.length ? data.news.map((p) => (
-                  <Link key={p.id} to={`/activites/${p.slug}`} className="news-row">
+                  <Link key={p.id} to={`/activites/${p.slug}?type=actualite`} className="news-row">
                     <span className="news-thumb">{p.cover_url ? <img src={p.cover_url} alt="" loading="lazy" /> : <Logo alt="" className="ph" />}</span>
                     <span>
                       <strong>{p.title}</strong>

@@ -27,7 +27,7 @@ export default function Activities() {
         <div className="container">
           <div className="eyebrow" style={{ color: 'var(--gold-500)' }}>Vie du Daara</div>
           <h1>{title}</h1>
-          <p>Ce qui a été fait et ce qui est prévu, avec la date et le lieu.</p>
+          <p>{tab === 'actualite' && !q ? 'Des images, des lectures et des nouvelles du Daara.' : 'Ce qui a été fait et ce qui est prévu, avec la date et le lieu.'}</p>
         </div>
       </div>
       <section className="section">
@@ -41,7 +41,7 @@ export default function Activities() {
           </div>
           {loading && <Spinner />}
           {data && !data.data.length && <Empty>{q ? 'Aucun résultat. Essayez un autre mot.' : tab === 'upcoming' ? 'Aucun événement prévu pour le moment.' : tab === 'past' ? 'Aucun événement passé.' : 'Aucune publication pour le moment.'}</Empty>}
-          {data && <div className="cards">{data.data.map((p) => <PostCard key={p.id} post={p} />)}</div>}
+          {data && <div className={tab === 'actualite' && !q ? 'cards cards-tall' : 'cards'}>{data.data.map((p) => <PostCard key={p.id} post={p} />)}</div>}
           {data && <Pager page={data.current_page} last={data.last_page} onChange={(p) => setParams({ ...(q ? { q } : {}), ...(tab === 'actualite' ? { type: tab } : { tab }), page: String(p) })} />}
         </div>
       </section>

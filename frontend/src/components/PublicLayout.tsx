@@ -55,7 +55,7 @@ export default function PublicLayout() {
       to: '/nos-activites', label: 'Nos activités', active: pathname === '/nos-activites',
       children: activities?.map((a) => ({ to: `/nos-activites#activite-${a.id}`, label: a.title })),
     },
-    { to: '/activites?type=actualite', label: 'Publications', active: pathname === '/activites' && news },
+    { to: '/activites?type=actualite', label: 'Publications', active: pathname.startsWith('/activites') && news },
     { to: '/activites', label: 'Événements', active: pathname.startsWith('/activites') && !news },
     {
       to: '/photos', label: 'Galerie', active: pathname.startsWith('/photos') || pathname === '/videos',

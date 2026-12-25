@@ -53,13 +53,28 @@ class SeederTest extends TestCase
         Storage::fake('public');
         $this->seed();
 
-        foreach (['members', 'contributions', 'posts', 'videos', 'team_members', 'contact_messages', 'membership_requests', 'reminders'] as $table) {
+        foreach (['members', 'contributions', 'videos', 'team_members', 'contact_messages', 'membership_requests', 'reminders'] as $table) {
             $this->assertDatabaseCount($table, 0);
         }
         $this->assertDatabaseCount('users', 1);
         $home = $this->getJson('/api/public/home')->assertOk()->json();
         $this->assertSame([], $home['upcoming']);
-        $this->assertSame([], $home['news']);
+    }
+
+    public function test_starting_publications_have_images_and_stay_deleted(): void
+    {
+        Storage::fake('public');
+        $this->seed();
+
+        $posts = $this->getJson('/api/public/posts?type=actualite')->assertOk()->json('data');
+        $this->assertCount(7, $posts);
+        foreach (\App\Models\Post::all() as $post) {
+            Storage::disk('public')->assertExists($post->cover_path);
+        }
+
+        \App\Models\Post::first()->delete();
+        $this->seed();
+        $this->assertDatabaseCount('posts', 6);
     }
 
     public function test_editor_manages_events(): void

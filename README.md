@@ -146,7 +146,7 @@ Les conversations initiées par l'entreprise sont facturées par Meta selon le p
 
 ## Mise en production
 
-Une installation neuve ne contient aucun membre, paiement, événement ni actualité : seulement le compte administrateur, les réglages, les photos et les textes de présentation, tous modifiables.
+Une installation neuve ne contient aucun membre, paiement ni événement : seulement le compte administrateur, les réglages, les photos, sept premières publications et les textes de présentation, tous modifiables.
 
 1. **API** : hébergement PHP (VPS, Laravel Forge, Ploi…) avec PostgreSQL et HTTPS.
    - `.env` : `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://api.votre-domaine`, `FRONTEND_URL=https://votre-domaine`, base PostgreSQL, `ADMIN_PASSWORD` fort.

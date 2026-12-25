@@ -33,7 +33,7 @@ export default function PostPage() {
       <section className="section">
         <div className="container">
           <article className="prose" style={{ margin: '0 auto' }}>
-            {post.cover_url && <img src={post.cover_url} alt="" style={{ borderRadius: 12, marginBottom: 24, width: '100%' }} />}
+            {post.cover_url && <img src={post.cover_url} alt="" className="post-cover" />}
             {post.excerpt && <p className="lead">{post.excerpt}</p>}
             {post.body?.split(/\n{2,}/).map((para, i) => <p key={i} className="pre">{para}</p>)}
           </article>
@@ -56,7 +56,7 @@ export default function PostPage() {
             </div>
           )}
           <div className="post-media">
-            <Link to={post.type === 'activite' ? '/activites' : '/'} className="btn btn-ghost">← {post.type === 'activite' ? 'Toutes les activités' : "Retour à l'accueil"}</Link>
+            <Link to={post.type === 'activite' ? '/activites' : '/activites?type=actualite'} className="btn btn-ghost">← {post.type === 'activite' ? 'Toutes les activités' : 'Toutes les publications'}</Link>
           </div>
         </div>
       </section>

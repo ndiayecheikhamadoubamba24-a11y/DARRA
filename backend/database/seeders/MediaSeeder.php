@@ -4,12 +4,14 @@ namespace Database\Seeders;
 
 use App\Models\Album;
 use App\Models\Highlight;
+use App\Models\Post;
 use App\Models\Setting;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 /**
- * Images de départ du site : image d'accueil, image de « Qui sommes-nous » et premier album photos.
+ * Images de départ du site : image d'accueil, image de « Qui sommes-nous », premières publications et premier album photos.
  * Sans effet si l'album existe déjà ; les images restent modifiables depuis l'administration.
  */
 class MediaSeeder extends Seeder
@@ -75,6 +77,31 @@ class MediaSeeder extends Seeder
             "Voir l'agenda", '/activites'],
     ];
 
+    /** Premières publications : [image, titre, résumé, texte], de la plus récente à la plus ancienne. */
+    private const POSTS = [
+        ['10-mawahibou-nafih.jpg', 'Mawahibou Nafih, page après page',
+            'Une page du recueil, ouverte en plein air.',
+            "Les khassaïdes se lisent à la maison, au Daara ou dehors, dès qu'un moment se présente.\n\nPrendre une page, la lire lentement, puis y revenir : c'est ainsi que les mots s'installent dans le cœur."],
+        ['13-sourire.jpg', 'La joie en partage',
+            'Un sourire qui apaise et qui rassemble.',
+            "Un visage souriant vaut parfois un long discours. Il rappelle que la foi se vit aussi dans la douceur et la bonne humeur.\n\nGardons cette joie dans nos familles, dans nos rencontres et dans tout ce que nous faisons ensemble."],
+        ['12-astaghfiroulaha-bihi.jpg', 'Astaghfiroulaha bihi : demander pardon',
+            'Un khassida, une tasse de café et un moment de recueillement.',
+            "« Astaghfiroulaha » veut dire « je demande pardon à Dieu ». Ce khassida invite à revenir vers Lui avec sincérité.\n\nQuelques minutes de lecture suffisent pour commencer ou terminer la journée dans le calme."],
+        ['11-poeme-calligraphie.jpg', 'La beauté des mots',
+            'Un poème calligraphié, à lire et à contempler.',
+            "L'écriture des khassaïdes est aussi un art. Les couleurs mettent certains mots en valeur et guident le lecteur.\n\nPrenez le temps de regarder chaque ligne avant de la lire."],
+        ['14-astaghfiroulaha-bihi-livret.jpg', 'Le repentir, un chemin de chaque jour',
+            'Le livret ouvert au début du khassida Astaghfiroulaha bihi.',
+            "Demander pardon n'est pas réservé aux moments difficiles. C'est une habitude qui rend le cœur plus léger.\n\nLire seul est un bienfait. Lire ensemble crée aussi des liens."],
+        ['15-lecture-en-voyage.jpg', 'Les khassaïdes en voyage',
+            'Même en avion, le livre reste à portée de main.',
+            "Où que l'on aille, on peut emporter un peu du Daara avec soi. Un livre suffit.\n\nLe temps du trajet devient alors un temps de lecture et de rappel."],
+        ['16-lecture-et-cafe.jpg', 'Un moment de lecture au calme',
+            'La lumière, un café et quelques pages.',
+            "Il n'est pas nécessaire d'avoir beaucoup de temps pour lire. Un moment calme, choisi chaque jour, suffit pour avancer.\n\nEt vous, quel est votre moment préféré pour lire ?"],
+    ];
+
     public function run(): void
     {
         $disk = Storage::disk('public');
@@ -111,6 +138,17 @@ class MediaSeeder extends Seeder
                     'image_path' => $copy($h[0], 'highlights'), 'position' => $i + 1,
                 ]);
             }
+        }
+
+        // Le repère évite de recréer une publication supprimée par un responsable.
+        if (! Setting::get('starter_posts_added')) {
+            foreach (self::POSTS as $i => [$file, $title, $excerpt, $body]) {
+                Post::firstOrCreate(['slug' => Str::slug($title)], [
+                    'type' => 'actualite', 'title' => $title, 'excerpt' => $excerpt, 'body' => $body,
+                    'cover_path' => $copy($file, 'posts'), 'published_at' => now()->subMinutes($i),
+                ]);
+            }
+            Setting::put(['starter_posts_added' => '1']);
         }
 
         if (Album::where('slug', self::ALBUM_SLUG)->exists()) {

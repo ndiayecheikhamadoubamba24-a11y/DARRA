@@ -6,7 +6,7 @@ import type { Post } from '../lib/types'
 export default function PostCard({ post }: { post: Post }) {
   const d = post.event_date ? new Date(post.event_date) : null
   return (
-    <Link to={`/activites/${post.slug}`} className="card post-card">
+    <Link to={`/activites/${post.slug}${post.type === 'actualite' ? '?type=actualite' : ''}`} className="card post-card">
       <div className="thumb">
         {post.cover_url ? (
           <img src={post.cover_url} alt="" loading="lazy" />
