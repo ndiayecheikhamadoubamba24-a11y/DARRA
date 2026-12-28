@@ -148,12 +148,17 @@ Les conversations initiées par l'entreprise sont facturées par Meta selon le p
 
 Une installation neuve ne contient aucun membre, paiement ni événement : seulement le compte administrateur, les réglages, les photos, sept premières publications et les textes de présentation, tous modifiables.
 
-1. **API** : hébergement PHP (VPS, Laravel Forge, Ploi…) avec PostgreSQL et HTTPS.
-   - `.env` : `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://api.votre-domaine`, `FRONTEND_URL=https://votre-domaine`, base PostgreSQL, `ADMIN_PASSWORD` fort.
-   - `composer install --no-dev -o && php artisan migrate --force --seed && php artisan storage:link && php artisan optimize`
-2. **Interface** : `VITE_API_URL=https://api.votre-domaine npm run build`, puis publier `frontend/dist/` (sur le même serveur, par exemple). Configurer la réécriture de toutes les routes vers `index.html`.
-3. **Sauvegardes** : sauvegarde quotidienne de la base PostgreSQL (`pg_dump`) et du dossier `backend/storage/app`, conservées hors du serveur.
-4. Changer le mot de passe administrateur à la première connexion (menu « Mon compte »).
+Le dossier `deploy/` installe tout avec Docker : site et API (`daara-web`), tâches planifiées, PostgreSQL et sauvegardes. Aucun port n'est ouvert : le site est servi par un Caddy déjà présent sur le réseau Docker `proxy`.
+
+1. Copier le projet sur le serveur, puis `deploy/.env.example` en `deploy/.env` (`chmod 600`). Remplir `APP_URL`, `FRONTEND_URL`, `DB_PASSWORD` et `APP_KEY` (`base64:` suivi de `openssl rand -base64 32`).
+2. Dans `deploy/` : `docker compose up -d --build`, puis `docker compose exec web php artisan migrate --force --seed`.
+3. Dans le Caddyfile commun : `mon-domaine { reverse_proxy daara-web:8080 }`, puis recharger Caddy. Le domaine doit pointer vers le serveur.
+4. Créer l'administrateur : `docker exec -it daara-web php artisan daara:admin` (mot de passe saisi sans être affiché).
+5. E-mails : remplir les lignes `MAIL_*` de `deploy/.env` (`MAIL_MAILER=smtp`), puis `docker compose up -d`.
+
+**Mise à jour** : copier la nouvelle version, puis refaire l'étape 2.
+
+**Sauvegardes** : chaque jour dans `deploy/sauvegardes/` (base et fichiers envoyés, 14 jours gardés). À copier régulièrement hors du serveur. Sauvegarde immédiate : `docker compose exec sauvegarde sh /sauvegarder.sh`.
 
 ## Évolutions prévues
 Rappels par SMS, paiement en ligne, objectifs de collecte, version en wolof et en arabe.

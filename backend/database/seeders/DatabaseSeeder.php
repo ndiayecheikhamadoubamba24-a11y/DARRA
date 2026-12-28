@@ -16,9 +16,11 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        $email = strtolower(env('ADMIN_EMAIL', 'admin@daaratoubatenerife.org'));
+        // En production, sans ADMIN_EMAIL, aucun compte provisoire : utiliser « php artisan daara:admin ».
+        $fallback = app()->isProduction() ? '' : 'admin@daaratoubatenerife.org';
+        $email = strtolower(env('ADMIN_EMAIL') ?: $fallback);
 
-        if (! User::where('email', $email)->exists()) {
+        if ($email && ! User::where('email', $email)->exists()) {
             $password = env('ADMIN_PASSWORD') ?: Str::password(14, symbols: false);
             User::create([
                 'name' => env('ADMIN_NAME', 'Administrateur'),

@@ -1,0 +1,71 @@
+# Installation sur le serveur : voir README, « Mise en production ».
+# Le site n'ouvre aucun port : il est servi par le Caddy commun (réseau « proxy »).
+name: daara
+
+x-app: &app
+  image: daara-app
+  restart: unless-stopped
+  env_file: .env
+  volumes:
+    - fichiers:/app/storage/app
+  depends_on:
+    db:
+      condition: service_healthy
+
+services:
+  web:
+    <<: *app
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    container_name: daara-web
+    networks: [default, proxy]
+
+  scheduler:
+    <<: *app
+    container_name: daara-scheduler
+    command: ["php", "artisan", "schedule:work"]
+    healthcheck:
+      disable: true
+
+  db:
+    image: postgres:16-alpine
+    container_name: daara-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: daara
+      POSTGRES_USER: daara
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD manque dans .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U daara -d daara"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  sauvegarde:
+    image: postgres:16-alpine
+    container_name: daara-sauvegarde
+    restart: unless-stopped
+    environment:
+      PGHOST: db
+      PGUSER: daara
+      PGDATABASE: daara
+      PGPASSWORD: ${DB_PASSWORD}
+    volumes:
+      - fichiers:/fichiers:ro
+      - ./sauvegardes:/sauvegardes
+      - ./sauvegarder.sh:/sauvegarder.sh:ro
+    command: ["sh", "/sauvegarder.sh", "boucle"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  fichiers:
+
+networks:
+  proxy:
+    external: true
