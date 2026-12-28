@@ -19,13 +19,13 @@ export const fmtPeriod = (p?: string | null) => {
 export const fmtMonthShort = (p: string) => monthShort.format(new Date(p + '-15T12:00:00')).replace('.', '')
 
 /** Devise du site (paramètre « currency »), mise à jour au chargement des paramètres. */
-let siteCurrency = 'FCFA'
+let siteCurrency = '€'
 export const setCurrency = (c?: string | null) => {
-  siteCurrency = c?.trim() || 'FCFA'
+  siteCurrency = c?.trim() || '€'
 }
 export const getCurrency = () => siteCurrency
 
-/** Le franc CFA n'a pas de centimes : 5 000 FCFA. */
+/** Deux décimales si besoin (10 €, 12,50 €). Le franc CFA n'a pas de centimes. */
 export const fmtMoney = (n: number | string | null | undefined, currency = siteCurrency) => {
   const v = Number(n ?? 0)
   const noCents = /^(fcfa|xof|cfa)$/i.test(currency)

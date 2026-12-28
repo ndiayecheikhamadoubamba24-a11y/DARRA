@@ -7,7 +7,7 @@ import type { Settings as S } from '../../lib/types'
 import { useApi, useDocumentTitle } from '../../lib/useApi'
 
 const GROUPS: { title: string; fields: [string, string, ('text' | 'area' | 'number' | 'toggle')?, string?][] }[] = [
-  { title: 'Cotisations', fields: [['monthly_fee', 'Cotisation mensuelle attendue', 'number', "0 = n'importe quel versement rend le membre « à jour »"], ['currency', 'Devise', 'text', 'FCFA par défaut']] },
+  { title: 'Cotisations', fields: [['monthly_fee', 'Cotisation mensuelle attendue', 'number', "0 = n'importe quel versement rend le membre « à jour »"], ['currency', 'Devise', 'text', '€ par défaut']] },
   {
     title: 'Rappels WhatsApp',
     fields: [

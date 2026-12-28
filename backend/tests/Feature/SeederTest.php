@@ -19,7 +19,7 @@ class SeederTest extends TestCase
         $this->seed(); // relancer ne doit rien dupliquer
 
         $this->assertSame('Tenerife, Espagne', Setting::get('tagline'));
-        $this->assertSame('FCFA', Setting::get('currency'));
+        $this->assertSame('€', Setting::get('currency'));
         $this->assertSame('34', Setting::get('phone_country_code'));
         Storage::disk('public')->assertExists(Setting::get('hero_image_path'));
         Storage::disk('public')->assertExists(Setting::get('about_image_path'));

@@ -53,7 +53,7 @@ Nous nous retrouvons pour la lecture du Coran et des khassaïdes, l'éducation d
             'contact_address' => 'Tenerife, Îles Canaries, Espagne',
             'map_query' => 'Tenerife, Islas Canarias, España',
             'monthly_fee' => '0',
-            'currency' => 'FCFA',
+            'currency' => '€',
             'reminder_template' => "Assalamou alaykoum {prenom},\n\nPetit rappel du {daara} : votre cotisation de {periode} n'a pas encore été enregistrée.\n\nSi vous avez déjà payé, merci de ne pas tenir compte de ce message. Jërëjëf !",
             'reminder_auto' => '0',
             'reminder_day' => '10',

@@ -8,10 +8,10 @@ class Money
 {
     public static function currency(): string
     {
-        return Setting::get('currency') ?: 'FCFA';
+        return Setting::get('currency') ?: '€';
     }
 
-    /** Le franc CFA n'a pas de centimes : 5 000 FCFA. Les autres devises gardent 2 décimales si besoin. */
+    /** Deux décimales si besoin (10 €, 12,50 €). Le franc CFA n'a pas de centimes : 5 000 FCFA. */
     public static function format(float $amount): string
     {
         $currency = self::currency();
