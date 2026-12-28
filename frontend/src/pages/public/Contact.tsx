@@ -5,7 +5,8 @@ import { useSetting } from '../../lib/settings'
 import { useDocumentTitle } from '../../lib/useApi'
 
 export default function Contact() {
-  useDocumentTitle('Contact')
+  useDocumentTitle('Contacter le daara à Dakar',
+    'Contactez le Daara Touba Tenerife à Dakar, Sénégal : questions, cours de Coran, visites et adhésion.')
   const phone = useSetting('contact_phone')
   const email = useSetting('contact_email')
   const whatsapp = useSetting('contact_whatsapp')

@@ -9,7 +9,8 @@ import { useApi, useDocumentTitle } from '../../lib/useApi'
 import NotFound from './NotFound'
 
 export function Albums() {
-  useDocumentTitle('Photos')
+  useDocumentTitle('Photos : Touba, khassaïdes et vie du daara',
+    'Les photos du Daara Touba Tenerife : la Grande Mosquée de Touba, les khassaïdes et la vie de la communauté mouride à Dakar.')
   const [page, setPage] = useState(1)
   const { data, loading } = useApi<Paginated<Photo>>(`/public/photos?page=${page}`)
   return (
@@ -42,7 +43,7 @@ export function AlbumPage() {
   const { slug } = useParams()
   const { data: album, loading, error } = useApi<Album>(`/public/albums/${slug}`)
   const [open, setOpen] = useState<number | null>(null)
-  useDocumentTitle(album?.title ?? 'Photos')
+  useDocumentTitle(album?.title ?? 'Photos', album?.description)
   if (loading) return <Spinner />
   if (error || !album) return <NotFound />
   const photos = album.photos ?? []

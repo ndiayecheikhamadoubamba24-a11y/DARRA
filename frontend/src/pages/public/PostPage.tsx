@@ -12,7 +12,7 @@ export default function PostPage() {
   const { slug } = useParams()
   const { data: post, loading, error } = useApi<Post>(`/public/posts/${slug}`)
   const [open, setOpen] = useState<number | null>(null)
-  useDocumentTitle(post?.title ?? '')
+  useDocumentTitle(post?.title ?? '', post?.excerpt || post?.body?.slice(0, 155))
   if (loading) return <Spinner />
   if (error || !post) return <NotFound />
   const photos: Photo[] = (post.photos ?? []).map((p) => ({ ...p, album_id: 0, position: 0 }))

@@ -34,7 +34,8 @@ function Choices({ q, value, error, onChange }: { q: Question; value: string[]; 
 
 /** Demande d'adhésion : elle part chez l'administrateur, qui l'accepte ou la refuse. */
 export default function Join() {
-  useDocumentTitle('Faire partie du Daara')
+  useDocumentTitle('Adhérer à un daara à Dakar',
+    'Rejoignez le Daara Touba Tenerife, daara mouride à Dakar : répondez à quelques questions et envoyez votre demande en ligne.')
   const [form, setForm] = useState(EMPTY)
   const [answers, setAnswers] = useState<Record<number, string[]>>({})
   const { data: questions, error: questionsError, reload } = useApi<Question[]>('/public/membership/questions')

@@ -31,8 +31,30 @@ export function useApi<T>(path: string | null) {
   return { data, error, loading, reload, setData }
 }
 
-export function useDocumentTitle(title: string) {
+/** Balise de l'en-tête, créée si elle n'existe pas ; valeur vide : balise retirée. */
+function setTag(selector: string, tag: 'meta' | 'link', key: [string, string], attr: string, value: string) {
+  let el = document.head.querySelector(selector)
+  if (!value) return el?.remove()
+  if (!el) {
+    el = document.createElement(tag)
+    el.setAttribute(...key)
+    document.head.append(el)
+  }
+  el.setAttribute(attr, value)
+}
+
+const HOME_TITLE = 'Daara Touba Tenerife · Daara mouride à Dakar, Sénégal'
+const defaultDescription = document.head.querySelector('meta[name="description"]')?.getAttribute('content') ?? ''
+
+/** Titre de l'onglet et informations lues par Google (description, adresse de référence). */
+export function useDocumentTitle(title: string, description?: string | null, hidden = false) {
   useEffect(() => {
-    document.title = title ? `${title} · Daara Touba Tenerife` : 'Daara Touba Tenerife'
-  }, [title])
+    document.title = title ? `${title} · Daara Touba Tenerife` : HOME_TITLE
+    setTag('meta[name="description"]', 'meta', ['name', 'description'], 'content', description || defaultDescription)
+    // Les filtres et la recherche ne sont pas des pages à part, sauf « Actualités ».
+    const news = new URLSearchParams(location.search).get('type') === 'actualite' && location.pathname === '/activites'
+    setTag('link[rel="canonical"]', 'link', ['rel', 'canonical'], 'href',
+      hidden ? '' : location.origin + location.pathname + (news ? '?type=actualite' : ''))
+    setTag('meta[name="robots"]', 'meta', ['name', 'robots'], 'content', hidden ? 'noindex' : '')
+  }, [title, description, hidden])
 }

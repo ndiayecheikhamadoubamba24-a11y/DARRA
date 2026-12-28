@@ -4,7 +4,8 @@ import type { TeamMember } from '../../lib/types'
 import { useApi, useDocumentTitle } from '../../lib/useApi'
 
 export default function About() {
-  useDocumentTitle('Qui sommes-nous')
+  useDocumentTitle('Qui sommes-nous : un daara mouride à Dakar',
+    "Histoire, valeurs et bureau du Daara Touba Tenerife, daara mouride de Dakar réuni autour de l'enseignement de Cheikh Ahmadou Bamba.")
   const history = useSetting('about_history')
   const values = useSetting('about_values')
   const mission = useSetting('about_mission')

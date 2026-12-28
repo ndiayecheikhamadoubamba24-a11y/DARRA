@@ -18,7 +18,7 @@ interface Space {
 
 /** Espace personnel : le membre consulte ses cotisations et télécharge ses reçus. */
 export default function MySpace() {
-  useDocumentTitle('Mon espace')
+  useDocumentTitle('Mon espace', null, true)
   const { user, loading: authLoading, logout } = useAuth()
   const toast = useToast()
   const { data, error } = useApi<Space>(user?.has_member ? '/member' : null)

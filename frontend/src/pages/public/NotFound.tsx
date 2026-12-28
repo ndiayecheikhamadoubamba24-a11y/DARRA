@@ -1,7 +1,9 @@
 import { Logo } from '../../lib/settings'
 import { Link } from 'react-router-dom'
+import { useDocumentTitle } from '../../lib/useApi'
 
 export default function NotFound() {
+  useDocumentTitle('Page introuvable', null, true)
   return (
     <section className="section">
       <div className="container center">

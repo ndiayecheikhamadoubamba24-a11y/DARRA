@@ -8,7 +8,7 @@ import { useDocumentTitle } from '../../lib/useApi'
 
 /** « Se connecter » : à gauche on entre avec son compte, à droite on demande à rejoindre le Daara. */
 export default function Login() {
-  useDocumentTitle('Se connecter')
+  useDocumentTitle('Se connecter', null, true)
   const { user, login } = useAuth()
   const from = (useLocation().state as { from?: string } | null)?.from
   const [email, setEmail] = useState('')
