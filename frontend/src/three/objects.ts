@@ -3,7 +3,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { canvasTexture, disposeScene, grain, seeded } from './textures'
 
-export type ObjectName = 'coran' | 'causerie' | 'social' | 'jeunesse' | 'sport' | 'lanterne'
+export type ObjectName = 'coran' | 'causerie' | 'social' | 'jeunesse' | 'lanterne'
 
 const std = (p: THREE.MeshStandardMaterialParameters) => new THREE.MeshStandardMaterial({ roughness: 0.6, ...p })
 const add = (g: THREE.Object3D, geo: THREE.BufferGeometry, m: THREE.Material, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => {
@@ -210,61 +210,6 @@ function jeunesse() {
   return g
 }
 
-function ball() {
-  const g = new THREE.Group()
-  const ico = new THREE.IcosahedronGeometry(1, 0)
-  const pos = ico.attributes.position
-  const pent: THREE.Vector3[] = []
-  const hex: THREE.Vector3[] = []
-  for (let i = 0; i < pos.count; i += 3) {
-    const tri = [0, 1, 2].map((k) => new THREE.Vector3().fromBufferAttribute(pos, i + k).normalize())
-    for (const v of tri) if (!pent.some((p) => p.distanceTo(v) < 0.01)) pent.push(v)
-    hex.push(tri[0].clone().add(tri[1]).add(tri[2]).normalize())
-  }
-  ico.dispose()
-  const geo = new THREE.SphereGeometry(1.1, 200, 140)
-  const p = geo.attributes.position as THREE.BufferAttribute
-  const col = new Float32Array(p.count * 3)
-  const v = new THREE.Vector3()
-  const black = new THREE.Color('#16211c')
-  const white = new THREE.Color('#fbfaf5')
-  const seam = new THREE.Color('#a9aaa2')
-  for (let i = 0; i < p.count; i++) {
-    v.fromBufferAttribute(p, i).normalize()
-    const dp = Math.max(...pent.map((c) => c.dot(v)))
-    const ds = hex.map((c) => c.dot(v)).sort((x, y) => y - x)
-    // Les pentagones sont un peu plus petits que les hexagones
-    const a = dp - 0.0285
-    const gap = Math.abs(a > ds[0] ? a - ds[0] : ds[0] - Math.max(a, ds[1]))
-    const s = Math.max(0, 1 - gap / 0.018)
-    const c = (a > ds[0] ? black : white).clone().lerp(seam, s * 0.75)
-    c.toArray(col, i * 3)
-    p.setXYZ(i, v.x * (1.1 - s * 0.025), v.y * (1.1 - s * 0.025), v.z * (1.1 - s * 0.025))
-  }
-  geo.setAttribute('color', new THREE.BufferAttribute(col, 3))
-  geo.computeVertexNormals()
-  add(g, geo, std({ vertexColors: true, roughness: 0.42 }), 0, 1.1, 0, 0.35, 0.5, 0.2)
-  // Pelouse
-  add(g, new THREE.CylinderGeometry(2.1, 2.0, 0.16, 48), std({ color: '#3f7d2c', roughness: 1 }), 0, -0.06, 0)
-  const r = seeded(21)
-  const blade = new THREE.ConeGeometry(0.022, 0.24, 4)
-  const im = new THREE.InstancedMesh(blade, std({ color: '#ffffff', roughness: 0.9 }), 2600)
-  const o = new THREE.Object3D()
-  const c = new THREE.Color()
-  for (let i = 0; i < 2600; i++) {
-    const a = r() * 6.283
-    const d = Math.sqrt(r()) * 2.03
-    o.position.set(Math.cos(a) * d, 0.1, Math.sin(a) * d)
-    o.rotation.set((r() - 0.5) * 0.7, r() * 3, (r() - 0.5) * 0.7)
-    o.scale.set(1, 0.6 + r() * 0.8, 1)
-    o.updateMatrix()
-    im.setMatrixAt(i, o.matrix)
-    im.setColorAt(i, c.setHSL(0.26 + r() * 0.05, 0.55, 0.26 + r() * 0.16))
-  }
-  g.add(im)
-  return g
-}
-
 function lantern() {
   const g = new THREE.Group()
   const gold = goldMat()
@@ -299,7 +244,7 @@ function lantern() {
   return g
 }
 
-const BUILD: Record<ObjectName, () => THREE.Group> = { coran: rehal, causerie, social, jeunesse, sport: ball, lanterne: lantern }
+const BUILD: Record<ObjectName, () => THREE.Group> = { coran: rehal, causerie, social, jeunesse, lanterne: lantern }
 
 /** Dessine les objets demandés avec un seul moteur 3D, puis le libère : la page ne garde que des images. */
 export async function renderObjects(names: ObjectName[]): Promise<Partial<Record<ObjectName, string>>> {

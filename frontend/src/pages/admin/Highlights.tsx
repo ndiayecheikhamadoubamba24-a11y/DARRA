@@ -17,7 +17,7 @@ const LINKS = [
 
 type Placement = 'section' | 'activity'
 
-const ICONS = [['coran', 'Coran'], ['causerie', 'Causerie'], ['social', 'Entraide'], ['jeunesse', 'Jeunesse'], ['sport', 'Sport']] as const
+const ICONS = [['coran', 'Coran'], ['causerie', 'Causerie'], ['social', 'Entraide'], ['jeunesse', 'Jeunesse']] as const
 
 const TEXTS = {
   section: {

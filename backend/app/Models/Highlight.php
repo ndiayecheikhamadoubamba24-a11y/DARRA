@@ -9,7 +9,7 @@ class Highlight extends Model
     public const PLACEMENTS = ['section', 'activity'];
 
     /** Dessins 3D proposés quand une activité n'a pas de photo. */
-    public const ICONS = ['coran', 'causerie', 'social', 'jeunesse', 'sport'];
+    public const ICONS = ['coran', 'causerie', 'social', 'jeunesse'];
 
     protected $fillable = ['placement', 'icon', 'eyebrow', 'title', 'body', 'image_path', 'link_label', 'link_url', 'position', 'visible'];
 

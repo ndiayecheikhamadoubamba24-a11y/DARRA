@@ -72,9 +72,6 @@ class MediaSeeder extends Seeder
         ['jeunesse', 'Activités jeunesse', 'Former et accompagner',
             "Les jeunes sont l'avenir du Daara. Nous les accompagnons dans leur éducation, leur vie spirituelle et leur engagement au service des autres.",
             'Se renseigner', '/contact'],
-        ['sport', 'Activités sportives', 'Se divertir sainement',
-            "Le sport rassemble petits et grands. Il apprend l'esprit d'équipe, le respect et le dépassement de soi, dans la bonne humeur.",
-            "Voir l'agenda", '/activites'],
     ];
 
     /** Premières publications : [image, titre, résumé, texte], de la plus récente à la plus ancienne. */

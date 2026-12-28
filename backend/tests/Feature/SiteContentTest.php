@@ -100,13 +100,13 @@ class SiteContentTest extends TestCase
     {
         Sanctum::actingAs(User::factory()->create(['role' => 'editeur']));
         $this->postJson('/api/admin/highlights', ['title' => 'Section'])->assertCreated();
-        $this->postJson('/api/admin/highlights', ['title' => 'Sport', 'placement' => 'activity', 'icon' => 'sport'])
+        $this->postJson('/api/admin/highlights', ['title' => 'Jeunesse', 'placement' => 'activity', 'icon' => 'jeunesse'])
             ->assertCreated()->assertJsonPath('position', 1);
         $this->postJson('/api/admin/highlights', ['title' => 'X', 'placement' => 'ailleurs'])->assertUnprocessable();
 
         $this->assertSame(['Section'], array_column($this->getJson('/api/admin/highlights')->json(), 'title'));
-        $this->assertSame(['Sport'], array_column($this->getJson('/api/admin/highlights?placement=activity')->json(), 'title'));
-        $this->assertSame(['Sport'], array_column($this->getJson('/api/public/activities')->json(), 'title'));
+        $this->assertSame(['Jeunesse'], array_column($this->getJson('/api/admin/highlights?placement=activity')->json(), 'title'));
+        $this->assertSame(['Jeunesse'], array_column($this->getJson('/api/public/activities')->json(), 'title'));
         $this->assertSame(['Section'], array_column($this->getJson('/api/public/highlights')->json(), 'title'));
     }
 

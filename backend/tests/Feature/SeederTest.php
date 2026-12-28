@@ -27,7 +27,7 @@ class SeederTest extends TestCase
         $this->assertSame(9, Album::where('slug', 'touba-et-nos-guides')->first()->photos()->count());
 
         $home = $this->getJson('/api/public/home')->json();
-        $this->assertCount(5, $home['activities']);
+        $this->assertCount(4, $home['activities']);
         $this->assertCount(9, $home['highlights']);
 
         $public = $this->getJson('/api/public/settings')->json();
