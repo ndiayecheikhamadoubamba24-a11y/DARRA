@@ -37,7 +37,7 @@ class MediaSeeder extends Seeder
             "Ses minarets s'élèvent au cœur de Touba, la ville fondée par Cheikh Ahmadou Bamba. Chaque année, des millions de fidèles s'y retrouvent pour le Grand Magal.\n\nPour notre Daara, Touba reste le cœur battant de notre foi et la source de notre engagement.",
             'Nos activités', '/nos-activites'],
         ['02-portrait-en-blanc.jpg', 'Notre héritage', 'Une vie de foi et de travail',
-            "L'enseignement de Cheikh Ahmadou Bamba place la foi, le travail bien fait et l'humilité au centre de la vie de chaque disciple.\n\nC'est cet héritage que le Daara fait vivre au quotidien, à Dakar."],
+            "L'enseignement de Cheikh Ahmadou Bamba place la foi, le travail bien fait et l'humilité au centre de la vie de chaque disciple.\n\nC'est cet héritage que le Daara fait vivre au quotidien, à Tenerife, en Espagne."],
         ['04-illustration-valeurs.jpg', 'Nos valeurs', 'Xam-xam, liggéey, ndigël',
             "Le savoir (xam-xam), le travail (liggéey) et le respect du ndigël guident notre chemin, avec le Coran, la Sunna et les khassaïdes.\n\nLa tarbiya, l'éducation spirituelle, nous accompagne de l'enfance à l'âge adulte.",
             'Qui sommes-nous', '/qui-sommes-nous'],

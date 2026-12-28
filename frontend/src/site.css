@@ -83,7 +83,7 @@ a.u-item:hover { text-decoration: underline; }
 
 /* ---------- Bannière 3D ---------- */
 .banner { --mx: 0; --my: 0; position: relative; isolation: isolate; overflow: hidden; background: var(--deep); color: #fff; perspective: 1200px; }
-.banner-view { position: absolute; inset: 0; z-index: -3; background: url('/3d/mosquee.webp') 60% 60% / cover; }
+.banner-view { position: absolute; inset: 0; z-index: -3; background: url('/3d/tenerife.webp') 60% 60% / cover; }
 .hero-scene, .hero-scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .hero-scene canvas { opacity: 0; transition: opacity .9s; }
 .hero-scene.ready canvas { opacity: 1; }

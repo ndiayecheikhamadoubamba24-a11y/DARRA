@@ -12,15 +12,15 @@ class SeederTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_fresh_install_has_starting_images_and_dakar_settings(): void
+    public function test_fresh_install_has_starting_images_and_tenerife_settings(): void
     {
         Storage::fake('public');
         $this->seed();
         $this->seed(); // relancer ne doit rien dupliquer
 
-        $this->assertSame('Dakar, Sénégal', Setting::get('tagline'));
+        $this->assertSame('Tenerife, Espagne', Setting::get('tagline'));
         $this->assertSame('FCFA', Setting::get('currency'));
-        $this->assertSame('221', Setting::get('phone_country_code'));
+        $this->assertSame('34', Setting::get('phone_country_code'));
         Storage::disk('public')->assertExists(Setting::get('hero_image_path'));
         Storage::disk('public')->assertExists(Setting::get('about_image_path'));
         $this->assertSame(1, Album::where('slug', 'touba-et-nos-guides')->count());

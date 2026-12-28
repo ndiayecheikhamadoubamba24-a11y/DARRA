@@ -43,7 +43,7 @@ function setTag(selector: string, tag: 'meta' | 'link', key: [string, string], a
   el.setAttribute(attr, value)
 }
 
-const HOME_TITLE = 'Daara Touba Tenerife · Daara mouride à Dakar, Sénégal'
+const HOME_TITLE = 'Daara Touba Tenerife · Daara mouride à Tenerife, Espagne'
 const defaultDescription = document.head.querySelector('meta[name="description"]')?.getAttribute('content') ?? ''
 
 /** Titre de l'onglet et informations lues par Google (description, adresse de référence). */

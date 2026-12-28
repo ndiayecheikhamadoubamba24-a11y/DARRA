@@ -7,8 +7,8 @@ import { useApi, useDocumentTitle } from '../../lib/useApi'
 
 /** Présentation des activités permanentes du Daara. */
 export default function OurActivities() {
-  useDocumentTitle('Cours de Coran, causeries et entraide à Dakar',
-    "Les activités du Daara Touba Tenerife à Dakar : cours de Coran, causeries, actions sociales et activités pour la jeunesse.")
+  useDocumentTitle('Cours de Coran, causeries et entraide à Tenerife, en Espagne',
+    "Les activités du Daara Touba Tenerife, en Espagne : cours de Coran, causeries, actions sociales et activités pour la jeunesse.")
   const { data, loading } = useApi<Highlight[]>('/public/activities')
   const { hash, key } = useLocation()
 

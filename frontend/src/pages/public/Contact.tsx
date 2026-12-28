@@ -5,13 +5,13 @@ import { useSetting } from '../../lib/settings'
 import { useDocumentTitle } from '../../lib/useApi'
 
 export default function Contact() {
-  useDocumentTitle('Contacter le daara à Dakar',
-    'Contactez le Daara Touba Tenerife à Dakar, Sénégal : questions, cours de Coran, visites et adhésion.')
+  useDocumentTitle('Contacter le daara à Tenerife, en Espagne',
+    'Contactez le Daara Touba Tenerife, aux Îles Canaries, en Espagne : questions, cours de Coran, visites et adhésion.')
   const phone = useSetting('contact_phone')
   const email = useSetting('contact_email')
   const whatsapp = useSetting('contact_whatsapp')
-  const address = useSetting('contact_address', 'Dakar, Sénégal')
-  const map = useSetting('map_query', 'Dakar, Sénégal')
+  const address = useSetting('contact_address', 'Tenerife, Îles Canaries, Espagne')
+  const map = useSetting('map_query', 'Tenerife, Islas Canarias, España')
   const [form, setForm] = useState({ name: '', email: '', phone: '', message: '', website: '' })
   const [error, setError] = useState<unknown>(null)
   const [sent, setSent] = useState(false)

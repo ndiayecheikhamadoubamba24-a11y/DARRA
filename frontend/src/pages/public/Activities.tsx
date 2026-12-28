@@ -20,8 +20,8 @@ export default function Activities() {
   const title = q ? `Résultats pour « ${q} »` : tab === 'actualite' ? 'Actualités et publications' : 'Événements'
   const news = tab === 'actualite'
   useDocumentTitle(q ? title : news ? 'Actualités et khassaïdes' : 'Événements : Magal de Touba, khassaïdes, causeries',
-    news ? "Actualités et publications du Daara Touba Tenerife à Dakar autour des khassaïdes et de l'enseignement de Cheikh Ahmadou Bamba."
-      : "L'agenda du Daara Touba Tenerife à Dakar : Magal de Touba, récitals de khassaïdes, causeries et rencontres.",
+    news ? "Actualités et publications du Daara Touba Tenerife, en Espagne, autour des khassaïdes et de l'enseignement de Cheikh Ahmadou Bamba."
+      : "L'agenda du Daara Touba Tenerife, en Espagne : Magal de Touba, récitals de khassaïdes, causeries et rencontres.",
     !!q)
   const { data, loading } = useApi<Paginated<Post>>(`/public/posts?${q ? `q=${encodeURIComponent(q)}` : f.q}&page=${page}`)
 

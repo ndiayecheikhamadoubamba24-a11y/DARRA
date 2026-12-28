@@ -20,8 +20,8 @@ class MembershipTest extends TestCase
     private function form(array $over = []): array
     {
         return $over + [
-            'first_name' => 'Awa', 'last_name' => 'Sarr', 'email' => 'Awa@Exemple.test', 'phone' => '77 123 45 67',
-            'address' => 'Médina, Dakar', 'answers' => $this->choices(), 'consent' => true,
+            'first_name' => 'Awa', 'last_name' => 'Sarr', 'email' => 'Awa@Exemple.test', 'phone' => '612 34 56 78',
+            'address' => 'Santa Cruz de Tenerife', 'answers' => $this->choices(), 'consent' => true,
             'password' => 'secret-awa-1', 'password_confirmation' => 'secret-awa-1',
         ];
     }
@@ -94,7 +94,7 @@ class MembershipTest extends TestCase
     public function test_link_to_existing_member_keeps_history(): void
     {
         $admin = User::factory()->create();
-        $member = Member::factory()->create(['phone' => '+221 77 123 45 67']);
+        $member = Member::factory()->create(['phone' => '+34 612 34 56 78']);
         $this->pay($member, $admin);
         $this->postJson('/api/public/membership', $this->form())->assertCreated();
 

@@ -41,7 +41,7 @@ export default function PublicLayout() {
   const nav = useNavigate()
   const { user } = useAuth()
   const name = useSetting('site_name', 'Daara Touba Tenerife')
-  const tagline = useSetting('tagline', 'Dakar, Sénégal')
+  const tagline = useSetting('tagline', 'Tenerife, Espagne')
   const slogan = useSetting('slogan', 'Apprendre • Partager • Bâtir ensemble')
   const phone = useSetting('contact_phone')
   const email = useSetting('contact_email')

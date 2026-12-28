@@ -59,7 +59,8 @@ function Hero({ photos, next }: { photos: Photo[]; next?: Post }) {
   const quote = useSetting('hero_quote')
   const [slide, setSlide] = useState(0)
   const [paused, setPaused] = useState(false)
-  const pics = photos.slice(0, SLIDES - 1)
+  // Pas de mosquée en haut de l'accueil : celle de Touba reste dans la galerie, avec sa légende.
+  const pics = photos.filter((p) => !/mosqu/i.test(p.caption ?? '')).slice(0, SLIDES - 1)
   const count = pics.length + 1
 
   useEffect(() => {

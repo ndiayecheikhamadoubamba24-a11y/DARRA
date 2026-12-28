@@ -34,8 +34,8 @@ function Choices({ q, value, error, onChange }: { q: Question; value: string[]; 
 
 /** Demande d'adhésion : elle part chez l'administrateur, qui l'accepte ou la refuse. */
 export default function Join() {
-  useDocumentTitle('Adhérer à un daara à Dakar',
-    'Rejoignez le Daara Touba Tenerife, daara mouride à Dakar : répondez à quelques questions et envoyez votre demande en ligne.')
+  useDocumentTitle('Adhérer à un daara à Tenerife, en Espagne',
+    'Rejoignez le Daara Touba Tenerife, daara mouride en Espagne : répondez à quelques questions et envoyez votre demande en ligne.')
   const [form, setForm] = useState(EMPTY)
   const [answers, setAnswers] = useState<Record<number, string[]>>({})
   const { data: questions, error: questionsError, reload } = useApi<Question[]>('/public/membership/questions')
@@ -94,8 +94,8 @@ export default function Join() {
               <div className="grid-2">
                 <Field label="Prénom" error={err('first_name')}><input className="input" value={form.first_name} onChange={set('first_name')} required maxLength={80} autoComplete="given-name" /></Field>
                 <Field label="Nom" error={err('last_name')}><input className="input" value={form.last_name} onChange={set('last_name')} required maxLength={80} autoComplete="family-name" /></Field>
-                <Field label="Téléphone" hint="WhatsApp si possible" error={err('phone')}><input className="input" type="tel" value={form.phone} onChange={set('phone')} required maxLength={40} autoComplete="tel" placeholder="77 123 45 67" /></Field>
-                <Field label="Quartier et ville" error={err('address')}><input className="input" value={form.address} onChange={set('address')} required maxLength={255} placeholder="Médina, Dakar" /></Field>
+                <Field label="Téléphone" hint="WhatsApp si possible" error={err('phone')}><input className="input" type="tel" value={form.phone} onChange={set('phone')} required maxLength={40} autoComplete="tel" placeholder="612 34 56 78" /></Field>
+                <Field label="Quartier et ville" error={err('address')}><input className="input" value={form.address} onChange={set('address')} required maxLength={255} placeholder="Santa Cruz de Tenerife" /></Field>
               </div>
 
               <h2>Vous et le Daara</h2>

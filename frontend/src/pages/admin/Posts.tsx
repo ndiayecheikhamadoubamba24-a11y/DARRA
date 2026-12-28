@@ -197,7 +197,7 @@ function PostForm({ post, kind }: { post: Post | null; kind: Kind }) {
                 <input className="input" type="datetime-local" value={form.event_date} onChange={set('event_date')} required />
               </Field>
               <Field label="Lieu" error={fieldError(error, 'location')}>
-                <input className="input" value={form.location} onChange={set('location')} maxLength={200} placeholder="Ex. : Médina, Dakar" />
+                <input className="input" value={form.location} onChange={set('location')} maxLength={200} placeholder="Ex. : Santa Cruz de Tenerife" />
               </Field>
             </div>
           )}

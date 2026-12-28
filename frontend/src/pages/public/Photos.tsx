@@ -10,7 +10,7 @@ import NotFound from './NotFound'
 
 export function Albums() {
   useDocumentTitle('Photos : Touba, khassaïdes et vie du daara',
-    'Les photos du Daara Touba Tenerife : la Grande Mosquée de Touba, les khassaïdes et la vie de la communauté mouride à Dakar.')
+    'Les photos du Daara Touba Tenerife : la Grande Mosquée de Touba, les khassaïdes et la vie de la communauté mouride à Tenerife, en Espagne.')
   const [page, setPage] = useState(1)
   const { data, loading } = useApi<Paginated<Photo>>(`/public/photos?page=${page}`)
   return (

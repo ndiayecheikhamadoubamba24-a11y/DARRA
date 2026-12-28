@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 
 /**
- * La mosquée en 3D de l'accueil. Une image fixe est montrée tout de suite ;
+ * Le paysage de Tenerife en 3D, en haut de l'accueil. Une image fixe est montrée tout de suite ;
  * la scène animée la remplace dès qu'elle est prête (et si l'appareil le permet).
  */
 export default function HeroScene({ active }: { active: boolean }) {
@@ -16,10 +16,10 @@ export default function HeroScene({ active }: { active: boolean }) {
     // Économiseur de données activé : on garde l'image fixe.
     if ((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    import('../three/mosque')
-      .then(({ mountMosque }) => {
+    import('../three/tenerife')
+      .then(({ mountTenerife }) => {
         if (cancelled || !canvas.current || !host.current) return
-        handle.current = mountMosque(canvas.current, host.current, still, () => setReady(true))
+        handle.current = mountTenerife(canvas.current, host.current, still, () => setReady(true))
         handle.current.setActive(activeRef.current)
       })
       .catch(() => undefined) // Pas de WebGL : l'image fixe reste affichée.

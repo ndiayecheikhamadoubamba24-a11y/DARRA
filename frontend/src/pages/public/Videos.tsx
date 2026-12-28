@@ -6,7 +6,7 @@ import { useApi, useDocumentTitle } from '../../lib/useApi'
 
 export default function Videos() {
   useDocumentTitle('Vidéos du daara : khassaïdes et rencontres',
-    'Les vidéos du Daara Touba Tenerife à Dakar : khassaïdes, causeries et moments de la communauté mouride.')
+    'Les vidéos du Daara Touba Tenerife, en Espagne : khassaïdes, causeries et moments de la communauté mouride.')
   const [page, setPage] = useState(1)
   const { data, loading } = useApi<Paginated<Video>>(`/public/videos?page=${page}`)
   return (

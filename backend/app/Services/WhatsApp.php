@@ -42,7 +42,7 @@ class WhatsApp
         } elseif (str_starts_with($digits, '00')) {
             $digits = substr($digits, 2);
         } else {
-            $cc = preg_replace('/\D+/', '', (string) Setting::get('phone_country_code', '221')) ?: '221';
+            $cc = preg_replace('/\D+/', '', (string) Setting::get('phone_country_code', '34')) ?: '34';
             if (! str_starts_with($digits, $cc) || strlen($digits) <= 9) {
                 $digits = $cc.ltrim($digits, '0');
             }

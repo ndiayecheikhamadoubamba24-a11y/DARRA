@@ -67,7 +67,7 @@ return [
     |
     */
 
-    'timezone' => env('APP_TIMEZONE', 'Africa/Dakar'),
+    'timezone' => env('APP_TIMEZONE', 'Atlantic/Canary'),
 
     /*
     |--------------------------------------------------------------------------

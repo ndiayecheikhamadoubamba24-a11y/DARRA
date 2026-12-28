@@ -35,13 +35,13 @@ class DatabaseSeeder extends Seeder
 
         $defaults = [
             'site_name' => 'Daara Touba Tenerife',
-            'tagline' => 'Dakar, Sénégal',
+            'tagline' => 'Tenerife, Espagne',
             'slogan' => 'Apprendre • Partager • Bâtir ensemble',
             'welcome_title' => 'Daara Touba Tenerife',
             'hero_quote' => 'Ensemble pour une communauté éduquée, unie et solidaire',
             'home_quote' => 'La connaissance est une lumière qui guide vers le bien.',
-            'welcome_text' => "Une communauté unie autour de la foi, du savoir et de l'entraide, au cœur de Dakar.",
-            'about_history' => "Le Daara Touba Tenerife rassemble à Dakar les fidèles de la communauté mouride autour de l'enseignement de Cheikh Ahmadou Bamba : la foi, le travail et la solidarité.
+            'welcome_text' => "Une communauté unie autour de la foi, du savoir et de l'entraide, à Tenerife, en Espagne.",
+            'about_history' => "Le Daara Touba Tenerife rassemble à Tenerife, aux Îles Canaries, en Espagne, les fidèles de la communauté mouride autour de l'enseignement de Cheikh Ahmadou Bamba : la foi, le travail et la solidarité.
 
 Nous nous retrouvons pour la lecture du Coran et des khassaïdes, l'éducation des enfants et l'entraide entre les membres.",
             'about_values' => "Foi et spiritualité\nTravail et dignité\nSolidarité et entraide\nTransmission du savoir",
@@ -50,14 +50,14 @@ Nous nous retrouvons pour la lecture du Coran et des khassaïdes, l'éducation d
             'contact_phone' => '',
             'contact_email' => '',
             'contact_whatsapp' => '',
-            'contact_address' => 'Dakar, Sénégal',
-            'map_query' => 'Dakar, Sénégal',
+            'contact_address' => 'Tenerife, Îles Canaries, Espagne',
+            'map_query' => 'Tenerife, Islas Canarias, España',
             'monthly_fee' => '0',
             'currency' => 'FCFA',
             'reminder_template' => "Assalamou alaykoum {prenom},\n\nPetit rappel du {daara} : votre cotisation de {periode} n'a pas encore été enregistrée.\n\nSi vous avez déjà payé, merci de ne pas tenir compte de ce message. Jërëjëf !",
             'reminder_auto' => '0',
             'reminder_day' => '10',
-            'phone_country_code' => '221',
+            'phone_country_code' => '34',
         ];
 
         foreach ($defaults as $key => $value) {
