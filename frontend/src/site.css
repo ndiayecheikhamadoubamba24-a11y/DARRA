@@ -167,10 +167,10 @@ a.u-item:hover { text-decoration: underline; }
 .act-card { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 5px 5px 20px; border-radius: 22px; background: #fffef9; border: 1px solid var(--edge); color: #16231b; text-decoration: none; transform-style: preserve-3d;
   box-shadow: 0 3px 0 #e4e0cd, 0 7px 0 #d3cfb8, 0 24px 30px -16px rgb(8 59 39 / 45%); transition: transform .4s cubic-bezier(.2,.7,.2,1), box-shadow .3s; }
 .act-card.tilting { box-shadow: 0 3px 0 #e4e0cd, 0 7px 0 #d3cfb8, 0 44px 46px -22px rgb(8 59 39 / 55%); }
-.act-art { display: block; width: 100%; height: 158px; border-radius: 17px 17px 8px 8px; transform-style: preserve-3d; background: radial-gradient(circle at 50% 30%, #fff5dd, #ecd4a6 62%, #d9b67c); }
+.act-art { display: block; width: 100%; height: 210px; border-radius: 17px 17px 8px 8px; transform-style: preserve-3d; background: radial-gradient(circle at 50% 30%, #fff5dd, #ecd4a6 62%, #d9b67c); }
 .act-card:nth-child(even) .act-art { background: radial-gradient(circle at 50% 30%, #f6faec, #cfdcb2 62%, #a9bf88); }
 .act-art img { width: 100%; height: 100%; }
-.act-photo { object-fit: cover; object-position: center 22%; border-radius: inherit; }
+.act-photo { object-fit: cover; object-position: center top; border-radius: inherit; }
 .act-object { object-fit: contain; object-position: center bottom; padding-top: 22px; transform: translateZ(46px) scale(1.02); transition: transform .45s cubic-bezier(.2,.7,.2,1); }
 .act-card:hover .act-object { transform: translateZ(70px) scale(1.12) translateY(-6px); }
 .act-badge { position: absolute; top: -26px; z-index: 2; width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--deep); color: #fff; border: 4px solid var(--paper); box-shadow: 0 10px 14px -6px rgb(5 36 23 / 70%); transform: translateZ(80px); transition: background .2s, color .2s; }
@@ -250,7 +250,7 @@ a.u-item:hover { text-decoration: underline; }
   .orna-mark { width: 42px; height: 28px; }
   .act-grid { grid-template-columns: 1fr 1fr; gap: 42px 14px; }
   .act-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
-  .act-art { height: 124px; }
+  .act-art { height: 150px; }
   .act-card strong { font-size: 1rem; line-height: 1.25; }
   .act-card small { font-size: .86rem; }
   .news-row { grid-template-columns: 104px 1fr; }

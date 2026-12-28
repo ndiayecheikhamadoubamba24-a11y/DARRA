@@ -28,6 +28,7 @@ class SeederTest extends TestCase
 
         $home = $this->getJson('/api/public/home')->json();
         $this->assertCount(4, $home['activities']);
+        $this->assertCount(3, array_filter(array_column($home['activities'], 'image_url')));
         $this->assertCount(9, $home['highlights']);
 
         $public = $this->getJson('/api/public/settings')->json();

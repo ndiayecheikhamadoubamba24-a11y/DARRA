@@ -74,6 +74,13 @@ class MediaSeeder extends Seeder
             'Se renseigner', '/contact'],
     ];
 
+    /** Photos des activités ; celles qui n'en ont pas gardent leur dessin. */
+    private const ACTIVITY_PHOTOS = [
+        'coran' => '17-coran-chapelet.jpg',
+        'causerie' => '18-causerie.jpg',
+        'social' => '19-actions-sociales.jpg',
+    ];
+
     /** Premières publications : [image, titre, résumé, texte], de la plus récente à la plus ancienne. */
     private const POSTS = [
         ['10-mawahibou-nafih.jpg', 'Mawahibou Nafih, page après page',
@@ -125,6 +132,15 @@ class MediaSeeder extends Seeder
                     'link_label' => $label, 'link_url' => $link, 'position' => $i + 1,
                 ]);
             }
+        }
+
+        // Une seule fois : une photo retirée ou remplacée par un responsable n'est pas remise.
+        if (! Setting::get('activity_photos_added')) {
+            foreach (self::ACTIVITY_PHOTOS as $icon => $file) {
+                Highlight::where('placement', 'activity')->where('icon', $icon)->whereNull('image_path')->first()
+                    ?->update(['image_path' => $copy($file, 'highlights')]);
+            }
+            Setting::put(['activity_photos_added' => '1']);
         }
 
         if (! Highlight::where('placement', 'section')->exists()) {
