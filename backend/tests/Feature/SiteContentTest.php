@@ -87,8 +87,8 @@ class SiteContentTest extends TestCase
 
         $this->app['auth']->forgetGuards();
         $public = $this->getJson('/api/public/highlights')->assertOk()->json();
-        $this->assertSame(['Touba', 'Deuxième'], array_column($public, 'title'));
-        $this->assertStringContainsString('/storage/highlights/', $public[0]['image_url']);
+        $this->assertSame(['Deuxième', 'Touba'], array_column($public, 'title')); // le plus récent en premier
+        $this->assertStringContainsString('/storage/highlights/', $public[1]['image_url']);
         $this->assertArrayNotHasKey('image_path', $public[0]);
         $this->assertCount(2, $this->getJson('/api/public/home')->json('highlights'));
 

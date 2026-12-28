@@ -22,12 +22,12 @@ const ICONS = [['coran', 'Coran'], ['causerie', 'Causerie'], ['social', 'Entraid
 const TEXTS = {
   section: {
     title: "Sections de l'accueil",
-    intro: "Chaque section montre une image et son texte sur l'accueil, en alternance à gauche et à droite.",
+    intro: "Chaque section montre une image et son texte sur l'accueil, en alternance à gauche et à droite. Une nouvelle section se place en premier ; les flèches changent l'ordre.",
     empty: 'Ajoutez une première section avec une image et un texte.', add: '+ Nouvelle section', create: 'Nouvelle section', edit: 'Modifier la section', saved: 'Section enregistrée.', deleted: 'Section supprimée.',
   },
   activity: {
     title: 'Nos activités',
-    intro: "Les cartes « Nos activités » de l'accueil, le menu et la page du même nom. Sans photo, un dessin en 3D est affiché.",
+    intro: "Les cartes « Nos activités » de l'accueil, le menu et la page du même nom. Sans photo, un dessin en 3D est affiché. Une nouvelle activité se place en premier ; les flèches changent l'ordre.",
     empty: 'Ajoutez une première activité.', add: '+ Nouvelle activité', create: 'Nouvelle activité', edit: "Modifier l'activité", saved: 'Activité enregistrée.', deleted: 'Activité supprimée.',
   },
 } as const

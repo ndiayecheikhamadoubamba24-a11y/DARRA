@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\Highlight;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
@@ -19,8 +20,15 @@ class HighlightController extends Controller
     public function store(Request $request)
     {
         $data = $this->validated($request);
-        $data['position'] ??= (int) Highlight::where('placement', $data['placement'] ?? 'section')->max('position') + 1;
-        $highlight = Highlight::create($data);
+        $highlight = DB::transaction(function () use ($data) {
+            // Un ajout se place en premier : les autres descendent d'un rang.
+            if (! isset($data['position'])) {
+                Highlight::where('placement', $data['placement'] ?? 'section')->increment('position');
+                $data['position'] = 1;
+            }
+
+            return Highlight::create($data);
+        });
         $this->storeImage($request, $highlight);
         AuditLog::record('creation', $highlight, ['titre' => $highlight->title]);
 
