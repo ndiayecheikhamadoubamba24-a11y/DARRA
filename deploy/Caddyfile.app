@@ -13,7 +13,7 @@
 		-Server
 	}
 
-	@api path /api/* /up
+	@api path /api/* /up /sitemap.xml /robots.txt
 	handle @api {
 		root * /app/public
 		php_server

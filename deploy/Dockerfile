@@ -4,6 +4,8 @@ WORKDIR /site
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY frontend/ ./
+ARG SITE_URL
+ENV VITE_SITE_URL=$SITE_URL
 RUN npm run build
 
 FROM dunglas/frankenphp:1-php8.3 AS app
