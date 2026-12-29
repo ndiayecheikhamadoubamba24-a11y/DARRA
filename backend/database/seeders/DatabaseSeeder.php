@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Setting;
 use App\Models\User;
+use App\Support\SpanishTexts;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 
@@ -66,5 +67,6 @@ Nous nous retrouvons pour la lecture du Coran et des khassaïdes, l'éducation d
         cache()->forget('settings');
 
         $this->call(MediaSeeder::class);
+        SpanishTexts::fill();
     }
 }

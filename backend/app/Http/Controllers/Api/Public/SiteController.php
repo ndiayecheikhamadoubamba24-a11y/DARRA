@@ -82,7 +82,8 @@ class SiteController extends Controller
             // Les jokers saisis valent « un caractère » : même résultat avec SQLite et PostgreSQL.
             $like = '%'.str_replace(['%', '\\'], '_', mb_substr($search, 0, 80)).'%';
             $q->where(fn ($w) => $w->whereLike('title', $like)->orWhereLike('excerpt', $like)
-                ->orWhereLike('body', $like)->orWhereLike('location', $like));
+                ->orWhereLike('body', $like)->orWhereLike('location', $like)
+                ->when(app()->getLocale() === 'es', fn ($e) => $e->orWhereLike('es', $like)));
         }
 
         if ($request->query('when') === 'upcoming') {

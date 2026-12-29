@@ -44,13 +44,13 @@ class AppServiceProvider extends ServiceProvider
             $url = call_user_func(ResetPassword::$createUrlCallback, $user, $token);
 
             return (new MailMessage)
-                ->subject("Nouveau mot de passe · {$site}")
-                ->greeting("Bonjour {$user->name},")
-                ->line("Vous avez demandé à choisir un nouveau mot de passe pour votre compte {$site}.")
-                ->action('Choisir un nouveau mot de passe', $url)
-                ->line('Ce lien est valable pendant 1 heure et ne peut servir qu\'une seule fois.')
-                ->line("Si vous n'êtes pas à l'origine de cette demande, ignorez simplement cet e-mail : votre mot de passe actuel reste valable.")
-                ->salutation("L'équipe de {$site}");
+                ->subject(__('Nouveau mot de passe · :site', ['site' => $site]))
+                ->greeting(__('Bonjour :name,', ['name' => $user->name]))
+                ->line(__('Vous avez demandé à choisir un nouveau mot de passe pour votre compte :site.', ['site' => $site]))
+                ->action(__('Choisir un nouveau mot de passe'), $url)
+                ->line(__("Ce lien est valable pendant 1 heure et ne peut servir qu'une seule fois."))
+                ->line(__("Si vous n'êtes pas à l'origine de cette demande, ignorez simplement cet e-mail : votre mot de passe actuel reste valable."))
+                ->salutation(__("L'équipe de :site", ['site' => $site]));
         });
     }
 }

@@ -7,16 +7,19 @@ import { useApi, useDocumentTitle } from '../../lib/useApi'
 
 function QuestionModal({ item, onClose, onSaved }: { item?: MembershipQuestion; onClose: () => void; onSaved: () => void }) {
   const [form, setForm] = useState({ question: item?.question ?? '', multiple: item?.multiple ?? false, required: item?.required ?? true, visible: item?.visible ?? true })
-  const [options, setOptions] = useState<string[]>(item?.options ?? ['', ''])
+  const [spanish, setSpanish] = useState(item?.es?.question ?? '')
+  // Chaque réponse garde sa traduction à côté d'elle : [français, espagnol].
+  const [options, setOptions] = useState<[string, string][]>(item?.options.map((o, i) => [o, item.es?.options?.[i] ?? '']) ?? [['', ''], ['', '']])
   const [error, setError] = useState<unknown>(null)
   const [busy, setBusy] = useState(false)
-  const optionsError = error instanceof ApiError ? Object.entries(error.errors).find(([k]) => k.startsWith('options'))?.[1][0] : undefined
+  const optionsError = error instanceof ApiError ? Object.entries(error.errors).find(([k]) => /^(es\.)?options/.test(k))?.[1][0] : undefined
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
     setBusy(true)
     setError(null)
-    const body = { ...form, options: options.map((o) => o.trim()).filter(Boolean) }
+    const kept = options.map(([fr, es]) => [fr.trim(), es.trim()]).filter(([fr]) => fr)
+    const body = { ...form, options: kept.map(([fr]) => fr), es: { question: spanish, options: kept.map(([, es]) => es || null) } }
     try {
       if (item) await api.put(`/admin/membership-questions/${item.id}`, body)
       else await api.post('/admin/membership-questions', body)
@@ -32,16 +35,18 @@ function QuestionModal({ item, onClose, onSaved }: { item?: MembershipQuestion; 
       <form id="q-form" onSubmit={submit} className="stack">
         <ErrorBox error={error} />
         <Field label="Question" error={fieldError(error, 'question')}><input className="input" value={form.question} onChange={(e) => setForm({ ...form, question: e.target.value })} required maxLength={200} /></Field>
+        <Field label="Question en espagnol" hint="facultative" error={fieldError(error, 'es.question')}><input className="input" lang="es" value={spanish} onChange={(e) => setSpanish(e.target.value)} maxLength={200} /></Field>
         <div className="stack" style={{ gap: 8 }}>
-          <strong>Réponses proposées</strong>
-          {options.map((o, i) => (
+          <strong>Réponses proposées <em className="hint">· à droite, la même réponse en espagnol (facultatif)</em></strong>
+          {options.map(([fr, es], i) => (
             <div key={i} className="row" style={{ flexWrap: 'nowrap' }}>
-              <input className="input" value={o} maxLength={120} aria-label={`Réponse ${i + 1}`} placeholder={`Réponse ${i + 1}`} onChange={(e) => setOptions(options.map((x, j) => (j === i ? e.target.value : x)))} />
+              <input className="input" value={fr} maxLength={120} aria-label={`Réponse ${i + 1}`} placeholder={`Réponse ${i + 1}`} onChange={(e) => setOptions(options.map((x, j) => (j === i ? [e.target.value, x[1]] : x)))} />
+              <input className="input" lang="es" value={es} maxLength={120} aria-label={`Réponse ${i + 1} en espagnol`} placeholder="Español" onChange={(e) => setOptions(options.map((x, j) => (j === i ? [x[0], e.target.value] : x)))} />
               <button type="button" className="icon-btn" disabled={options.length <= 2} aria-label={`Retirer la réponse ${i + 1}`} onClick={() => setOptions(options.filter((_, j) => j !== i))}>✕</button>
             </div>
           ))}
           {optionsError && <span className="error-text">{optionsError}</span>}
-          {options.length < 12 && <button type="button" className="btn btn-ghost btn-sm" style={{ alignSelf: 'flex-start' }} onClick={() => setOptions([...options, ''])}>+ Ajouter une réponse</button>}
+          {options.length < 12 && <button type="button" className="btn btn-ghost btn-sm" style={{ alignSelf: 'flex-start' }} onClick={() => setOptions([...options, ['', '']])}>+ Ajouter une réponse</button>}
         </div>
         <div>
           <label className="checkbox"><input type="checkbox" checked={form.multiple} onChange={(e) => setForm({ ...form, multiple: e.target.checked })} /> On peut choisir plusieurs réponses</label>

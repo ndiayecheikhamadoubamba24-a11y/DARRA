@@ -64,6 +64,8 @@ export interface AuditEntry {
 
 export interface Post {
   id: number
+  /** Textes espagnols, visibles dans l'administration seulement. */
+  es?: Record<string, string | null> | null
   type: 'actualite' | 'activite'
   title: string
   slug: string
@@ -86,6 +88,8 @@ export interface PostPhoto {
 
 export interface Photo {
   id: number
+  /** Textes espagnols, visibles dans l'administration seulement. */
+  es?: Record<string, string | null> | null
   album_id: number
   url: string
   caption: string | null
@@ -94,6 +98,8 @@ export interface Photo {
 
 export interface Album {
   id: number
+  /** Textes espagnols, visibles dans l'administration seulement. */
+  es?: Record<string, string | null> | null
   title: string
   slug: string
   description: string | null
@@ -106,6 +112,8 @@ export interface Album {
 
 export interface Video {
   id: number
+  /** Textes espagnols, visibles dans l'administration seulement. */
+  es?: Record<string, string | null> | null
   post_id?: number | null
   title: string
   description: string | null
@@ -151,6 +159,8 @@ export interface Reminder {
 
 export interface TeamMember {
   id: number
+  /** Textes espagnols, visibles dans l'administration seulement. */
+  es?: Record<string, string | null> | null
   name: string
   role_title: string
   bio: string | null
@@ -161,6 +171,8 @@ export interface TeamMember {
 
 export interface Highlight {
   id: number
+  /** Textes espagnols, visibles dans l'administration seulement. */
+  es?: Record<string, string | null> | null
   placement?: 'section' | 'activity'
   icon?: 'coran' | 'causerie' | 'social' | 'jeunesse' | null
   eyebrow: string | null
@@ -178,6 +190,7 @@ export interface MembershipQuestion {
   id: number
   question: string
   options: string[]
+  es?: { question?: string | null; options?: (string | null)[] } | null
   multiple: boolean
   required: boolean
   visible: boolean

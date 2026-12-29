@@ -13,7 +13,7 @@ class SettingController extends Controller
     public function index()
     {
         return [
-            ...collect(Setting::allValues())->only([...Setting::PUBLIC_KEYS, ...Setting::PRIVATE_KEYS])->all(),
+            ...collect(Setting::allValues())->only([...Setting::PUBLIC_KEYS, ...Setting::PRIVATE_KEYS, ...Setting::spanishKeys()])->all(),
             ...collect(Setting::publicValues())->filter(fn ($v, $k) => str_ends_with($k, '_url'))->all(),
         ];
     }
@@ -48,7 +48,7 @@ class SettingController extends Controller
 
     public function update(Request $request)
     {
-        $rules = collect([...Setting::PUBLIC_KEYS, ...Setting::PRIVATE_KEYS])
+        $rules = collect([...Setting::PUBLIC_KEYS, ...Setting::PRIVATE_KEYS, ...Setting::spanishKeys()])
             ->mapWithKeys(fn ($k) => [$k => ['nullable', 'string', 'max:10000']])->all();
         $rules['monthly_fee'] = ['nullable', 'numeric', 'min:0', 'max:100000'];
         $rules['currency'] = ['nullable', 'string', 'max:6'];

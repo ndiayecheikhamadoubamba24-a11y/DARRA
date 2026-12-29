@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api, ApiError } from './api'
+import { isFrenchOnly, lang, t } from './i18n'
 
 /** Charge une ressource GET ; `reload()` la recharge. `path = null` désactive le chargement. */
 export function useApi<T>(path: string | null) {
@@ -44,17 +45,25 @@ function setTag(selector: string, tag: 'meta' | 'link', key: [string, string], a
 }
 
 const HOME_TITLE = 'Daara Touba Tenerife · Daara mouride à Tenerife, Espagne'
-const defaultDescription = document.head.querySelector('meta[name="description"]')?.getAttribute('content') ?? ''
+const HOME_DESCRIPTION = 'Daara mouride à Tenerife, en Espagne : cours de Coran, khassaïdes, enseignement de Cheikh Ahmadou Bamba, Magal de Touba et entraide. Rejoignez-nous.'
 
-/** Titre de l'onglet et informations lues par Google (description, adresse de référence). */
+/** Titre de l'onglet et informations lues par Google (description, adresse de référence, versions française et espagnole). */
 export function useDocumentTitle(title: string, description?: string | null, hidden = false) {
   useEffect(() => {
-    document.title = title ? `${title} · Daara Touba Tenerife` : HOME_TITLE
-    setTag('meta[name="description"]', 'meta', ['name', 'description'], 'content', description || defaultDescription)
+    document.documentElement.lang = lang()
+    document.title = title ? `${title} · Daara Touba Tenerife` : t(HOME_TITLE)
+    setTag('meta[name="description"]', 'meta', ['name', 'description'], 'content', description || t(HOME_DESCRIPTION))
     // Les filtres et la recherche ne sont pas des pages à part, sauf « Actualités ».
     const news = new URLSearchParams(location.search).get('type') === 'actualite' && location.pathname === '/activites'
-    setTag('link[rel="canonical"]', 'link', ['rel', 'canonical'], 'href',
-      hidden ? '' : location.origin + location.pathname + (news ? '?type=actualite' : ''))
+    const page = location.origin + location.pathname
+    const fr = page + (news ? '?type=actualite' : '')
+    const es = page + (news ? '?type=actualite&lang=es' : '?lang=es')
+    const alone = hidden || isFrenchOnly(location.pathname)
+    setTag('link[rel="canonical"]', 'link', ['rel', 'canonical'], 'href', hidden ? '' : lang() === 'es' ? es : fr)
+    for (const [code, url] of [['fr', fr], ['es', es], ['x-default', fr]]) {
+      setTag(`link[hreflang="${code}"]`, 'link', ['hreflang', code], 'href', alone ? '' : url)
+      document.head.querySelector(`link[hreflang="${code}"]`)?.setAttribute('rel', 'alternate')
+    }
     setTag('meta[name="robots"]', 'meta', ['name', 'robots'], 'content', hidden ? 'noindex' : '')
   }, [title, description, hidden])
 }

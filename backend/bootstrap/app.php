@@ -14,6 +14,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias(['role' => \App\Http\Middleware\EnsureRole::class]);
+        $middleware->api(append: [\App\Http\Middleware\SiteLanguage::class]);
         // Derrière un proxy (Caddy) : vraie adresse du visiteur et https. À régler seulement si l'API n'est joignable que par lui.
         if ($proxies = env('TRUSTED_PROXIES')) {
             $middleware->trustProxies(at: $proxies);

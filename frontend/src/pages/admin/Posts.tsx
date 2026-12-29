@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import PostCard from '../../components/PostCard'
+import SpanishFields, { appendSpanish, type Spanish } from '../../components/SpanishFields'
 import { Empty, ErrorBox, Field, fieldError, Pager, Spinner, useToast } from '../../components/ui'
 import { api } from '../../lib/api'
 import { fmtDateTime, fromLocalInput, toLocalInput } from '../../lib/format'
@@ -101,6 +102,7 @@ function PostForm({ post, kind }: { post: Post | null; kind: Kind }) {
   const [publishMode, setPublishMode] = useState<'now' | 'draft' | 'later'>(
     !post ? 'now' : !post.published_at ? 'draft' : new Date(post.published_at) > new Date() ? 'later' : 'now',
   )
+  const [es, setEs] = useState<Spanish>(post?.es ?? {})
   const [cover, setCover] = useState<File | null>(null)
   const [coverPreview, setCoverPreview] = useState<string | null>(post?.cover_url ?? null)
   const [removeCover, setRemoveCover] = useState(false)
@@ -129,6 +131,7 @@ function PostForm({ post, kind }: { post: Post | null; kind: Kind }) {
     fd.append('event_date', isEvent ? fromLocalInput(form.event_date) : '')
     fd.append('location', isEvent ? form.location : '')
     fd.append('published_at', publishedAt())
+    appendSpanish(fd, es)
     if (cover) fd.append('cover', cover)
     if (removeCover) fd.append('remove_cover', '1')
     newPhotos.forEach((f) => fd.append('photos[]', f))
@@ -207,6 +210,10 @@ function PostForm({ post, kind }: { post: Post | null; kind: Kind }) {
           <Field label="Texte" hint="laissez une ligne vide entre les paragraphes" error={fieldError(error, 'body')}>
             <textarea className="input" rows={10} value={form.body} onChange={set('body')} />
           </Field>
+          <SpanishFields value={es} onChange={setEs} error={error} fields={[
+            { key: 'title', label: 'Titre', max: 200 }, ...(isEvent ? [{ key: 'location', label: 'Lieu', max: 200 }] : []),
+            { key: 'excerpt', label: 'Résumé', max: 500 }, { key: 'body', label: 'Texte', rows: 8 },
+          ]} />
           <Field label="Image de couverture" hint="facultative" error={fieldError(error, 'cover')}>
             <input className="input" type="file" accept="image/*" onChange={(e) => {
               const f = e.target.files?.[0] ?? null

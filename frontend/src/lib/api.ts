@@ -1,3 +1,5 @@
+import { lang, t } from './i18n'
+
 const BASE = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')
 const TOKEN_KEY = 'dtt_token'
 
@@ -25,9 +27,9 @@ export const setUnauthorizedHandler = (fn: () => void) => {
 type Body = Record<string, unknown> | FormData | undefined
 
 async function request<T>(method: string, path: string, body?: Body): Promise<T> {
-  const headers: Record<string, string> = { Accept: 'application/json' }
-  const t = token.get()
-  if (t) headers.Authorization = `Bearer ${t}`
+  const headers: Record<string, string> = { Accept: 'application/json', 'Accept-Language': lang() }
+  const bearer = token.get()
+  if (bearer) headers.Authorization = `Bearer ${bearer}`
 
   let payload: BodyInit | undefined
   if (body instanceof FormData) {
@@ -48,7 +50,7 @@ async function request<T>(method: string, path: string, body?: Body): Promise<T>
   const data = await res.json().catch(() => ({}))
 
   if (!res.ok) {
-    if (res.status === 401 && t) {
+    if (res.status === 401 && bearer) {
       token.clear()
       onUnauthorized?.()
     }
@@ -56,10 +58,10 @@ async function request<T>(method: string, path: string, body?: Body): Promise<T>
       data?.message && res.status !== 422
         ? data.message
         : res.status === 422
-          ? 'Certaines informations sont à corriger.'
+          ? t('Certaines informations sont à corriger.')
           : res.status === 429
-            ? 'Trop de tentatives. Patientez une minute.'
-            : 'Une erreur est survenue. Réessayez.'
+            ? t('Trop de tentatives. Patientez une minute.')
+            : t('Une erreur est survenue. Réessayez.')
     throw new ApiError(res.status, res.status === 422 && data?.message && !data?.errors ? data.message : msg, data?.errors ?? {})
   }
   return data as T
@@ -77,7 +79,7 @@ export async function download(path: string, fallbackName: string) {
   const res = await fetch(`${BASE}/api${path}`, {
     headers: { Authorization: `Bearer ${token.get() ?? ''}` },
   })
-  if (!res.ok) throw new ApiError(res.status, 'Le téléchargement a échoué.')
+  if (!res.ok) throw new ApiError(res.status, t('Le téléchargement a échoué.'))
   const blob = await res.blob()
   const cd = res.headers.get('content-disposition') ?? ''
   const name = /filename="?([^";]+)"?/.exec(cd)?.[1] ?? fallbackName

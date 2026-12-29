@@ -80,7 +80,7 @@ class PostController extends Controller
     private function validated(Request $request, bool $partial = false): array
     {
         $req = $partial ? 'sometimes' : 'required';
-        $data = $request->validate([
+        $data = $request->validate(Post::spanishRules([
             'type' => [$req, Rule::in(Post::TYPES)],
             'title' => [$req, 'string', 'max:200'],
             'excerpt' => ['nullable', 'string', 'max:500'],
@@ -96,7 +96,7 @@ class PostController extends Controller
             'remove_photo_ids.*' => ['integer'],
             'video_ids' => ['sometimes', 'array'],
             'video_ids.*' => ['integer', 'exists:videos,id'],
-        ], ['event_date.required_if' => "Indiquez la date et l'heure de l'événement."]);
+        ]), ['event_date.required_if' => "Indiquez la date et l'heure de l'événement."]);
         unset($data['cover'], $data['photos'], $data['remove_photo_ids'], $data['video_ids']);
 
         return $data;

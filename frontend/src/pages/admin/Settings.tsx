@@ -23,6 +23,9 @@ const GROUPS: { title: string; fields: [string, string, ('text' | 'area' | 'numb
   { title: 'Réseaux sociaux', fields: [['facebook_url', 'Facebook'], ['youtube_url', 'YouTube'], ['instagram_url', 'Instagram'], ['tiktok_url', 'TikTok']] },
 ]
 
+/** Textes qui ont aussi une version espagnole (enregistrée sous « clé_es »). */
+const SPANISH = ['tagline', 'slogan', 'welcome_title', 'welcome_text', 'hero_quote', 'home_quote', 'about_history', 'about_values', 'about_mission', 'about_organization', 'contact_address']
+
 export default function Settings() {
   useDocumentTitle('Paramètres')
   const toast = useToast()
@@ -77,6 +80,15 @@ export default function Settings() {
                       <input className="input" type={type === 'number' ? 'number' : 'text'} step="0.01" min="0" value={form[k] ?? ''} onChange={(e) => setForm({ ...form, [k]: e.target.value })} />
                     )}
                   </Field>
+                  {SPANISH.includes(k) && (
+                    <div className="es-inline">
+                      <Field label={`${label} en espagnol`} hint={form[`${k}_es`] ? undefined : 'vide : le français est affiché'} error={fieldError(error, `${k}_es`)}>
+                        {type === 'area'
+                          ? <textarea className="input" lang="es" rows={3} value={form[`${k}_es`] ?? ''} onChange={(e) => setForm({ ...form, [`${k}_es`]: e.target.value })} />
+                          : <input className="input" lang="es" value={form[`${k}_es`] ?? ''} onChange={(e) => setForm({ ...form, [`${k}_es`]: e.target.value })} />}
+                      </Field>
+                    </div>
+                  )}
                 </div>
               ))}
             </div>

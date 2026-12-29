@@ -19,6 +19,17 @@ class Setting extends Model
         'contact_whatsapp', 'map_query', 'facebook_url', 'youtube_url', 'instagram_url', 'tiktok_url',
     ];
 
+    /** Textes qui ont une version espagnole, enregistrée sous « clé_es ». */
+    public const SPANISH_KEYS = [
+        'tagline', 'slogan', 'welcome_title', 'welcome_text', 'hero_quote', 'home_quote', 'about_history', 'about_values',
+        'about_mission', 'about_organization', 'contact_address',
+    ];
+
+    public static function spanishKeys(): array
+    {
+        return array_map(fn ($k) => $k.'_es', self::SPANISH_KEYS);
+    }
+
     /** Paramètres réservés à l'administration. */
     public const PRIVATE_KEYS = [
         'monthly_fee',
@@ -34,6 +45,14 @@ class Setting extends Model
     {
         $all = self::allValues();
         $out = array_intersect_key($all, array_flip(self::PUBLIC_KEYS));
+        if (app()->getLocale() === 'es') {
+            foreach (self::SPANISH_KEYS as $k) {
+                // Un texte français vide est caché du site : sa traduction aussi.
+                if (filled($out[$k] ?? null) && filled($all[$k.'_es'] ?? null)) {
+                    $out[$k] = $all[$k.'_es'];
+                }
+            }
+        }
         foreach (array_keys(self::IMAGE_KEYS) as $k) {
             $path = $all[$k.'_path'] ?? null;
             $out[$k.'_url'] = $path ? asset('storage/'.$path) : null;

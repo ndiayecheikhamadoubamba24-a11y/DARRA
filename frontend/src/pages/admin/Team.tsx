@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import SpanishFields, { appendSpanish, type Spanish } from '../../components/SpanishFields'
 import { Empty, ErrorBox, Field, fieldError, initials, Modal, Spinner, useToast } from '../../components/ui'
 import { api } from '../../lib/api'
 import type { TeamMember } from '../../lib/types'
@@ -6,6 +7,7 @@ import { useApi, useDocumentTitle } from '../../lib/useApi'
 
 function TeamModal({ member, onClose, onSaved }: { member?: TeamMember; onClose: () => void; onSaved: () => void }) {
   const [form, setForm] = useState({ name: member?.name ?? '', role_title: member?.role_title ?? '', bio: member?.bio ?? '', visible: member?.visible ?? true })
+  const [es, setEs] = useState<Spanish>(member?.es ?? {})
   const [photo, setPhoto] = useState<File | null>(null)
   const [preview, setPreview] = useState<string | null>(member?.photo_url ?? null)
   const [removePhoto, setRemovePhoto] = useState(false)
@@ -20,6 +22,7 @@ function TeamModal({ member, onClose, onSaved }: { member?: TeamMember; onClose:
     fd.append('role_title', form.role_title)
     fd.append('bio', form.bio)
     fd.append('visible', form.visible ? '1' : '0')
+    appendSpanish(fd, es)
     if (photo) fd.append('photo', photo)
     if (removePhoto) fd.append('remove_photo', '1')
     try {
@@ -62,6 +65,7 @@ function TeamModal({ member, onClose, onSaved }: { member?: TeamMember; onClose:
         <Field label="Présentation" hint="facultative, quelques lignes">
           <textarea className="input" rows={4} value={form.bio} onChange={(e) => setForm({ ...form, bio: e.target.value })} />
         </Field>
+        <SpanishFields value={es} onChange={setEs} error={error} fields={[{ key: 'role_title', label: 'Fonction', max: 120 }, { key: 'bio', label: 'Présentation', rows: 3, max: 2000 }]} />
         <label className="checkbox"><input type="checkbox" checked={form.visible} onChange={(e) => setForm({ ...form, visible: e.target.checked })} /> Visible sur le site</label>
       </form>
     </Modal>

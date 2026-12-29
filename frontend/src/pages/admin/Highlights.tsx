@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import SpanishFields, { appendSpanish, type Spanish } from '../../components/SpanishFields'
 import { Empty, ErrorBox, Field, fieldError, Modal, Spinner, useToast } from '../../components/ui'
 import { api } from '../../lib/api'
 import type { Highlight } from '../../lib/types'
@@ -37,6 +38,7 @@ function HighlightModal({ item, placement, onClose, onSaved }: { item?: Highligh
     eyebrow: item?.eyebrow ?? '', title: item?.title ?? '', body: item?.body ?? '',
     link_label: item?.link_label ?? '', link_url: item?.link_url ?? '', icon: item?.icon ?? 'coran', visible: item?.visible ?? true,
   })
+  const [es, setEs] = useState<Spanish>(item?.es ?? {})
   const [image, setImage] = useState<File | null>(null)
   const [preview, setPreview] = useState<string | null>(item?.image_url ?? null)
   const [removeImage, setRemoveImage] = useState(false)
@@ -60,6 +62,7 @@ function HighlightModal({ item, placement, onClose, onSaved }: { item?: Highligh
     fd.append('link_url', form.link_url)
     fd.append('link_label', form.link_url ? form.link_label : '')
     fd.append('visible', form.visible ? '1' : '0')
+    appendSpanish(fd, es)
     if (image) fd.append('image', image)
     try {
       if (item) await api.put(`/admin/highlights/${item.id}`, fd)
@@ -127,6 +130,10 @@ function HighlightModal({ item, placement, onClose, onSaved }: { item?: Highligh
             <input className="input" value={form.link_url} onChange={set('link_url')} placeholder="https://…" />
           </Field>
         )}
+        <SpanishFields value={es} onChange={setEs} error={error} fields={[
+          { key: 'eyebrow', label: isActivity ? 'Phrase courte' : 'Petit titre', max: 80 }, { key: 'title', label: 'Titre', max: 160 },
+          { key: 'body', label: 'Texte', rows: 5 }, ...(form.link_url ? [{ key: 'link_label', label: 'Texte du bouton', max: 60 }] : []),
+        ]} />
         <label className="checkbox"><input type="checkbox" checked={form.visible} onChange={(e) => setForm({ ...form, visible: e.target.checked })} /> Visible sur l'accueil</label>
       </form>
     </Modal>

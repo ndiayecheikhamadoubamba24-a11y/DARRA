@@ -2,8 +2,9 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import { ApiError } from '../lib/api'
 import { STATUS_LABEL } from '../lib/format'
 import type { MemberStatus } from '../lib/types'
+import { t } from '../lib/i18n'
 
-export const Spinner = () => <div className="spinner" role="status" aria-label="Chargement" />
+export const Spinner = () => <div className="spinner" role="status" aria-label={t('Chargement')} />
 
 export const Empty = ({ children }: { children: ReactNode }) => <div className="empty">{children}</div>
 
@@ -32,16 +33,16 @@ export function Field({ label, hint, error, children }: { label: string; hint?: 
 export function StatusBadge({ status }: { status?: MemberStatus }) {
   if (!status) return null
   const cls = status === 'a_jour' ? 'badge-ok' : status === 'en_retard' ? 'badge-late' : 'badge-off'
-  return <span className={`badge ${cls}`}>{STATUS_LABEL[status]}</span>
+  return <span className={`badge ${cls}`}>{t(STATUS_LABEL[status])}</span>
 }
 
 export function Pager({ page, last, onChange }: { page: number; last: number; onChange: (p: number) => void }) {
   if (last <= 1) return null
   return (
-    <nav className="pager" aria-label="Pagination">
-      <button className="btn btn-ghost btn-sm" disabled={page <= 1} onClick={() => onChange(page - 1)}>← Précédent</button>
-      <span className="muted small">Page {page} / {last}</span>
-      <button className="btn btn-ghost btn-sm" disabled={page >= last} onClick={() => onChange(page + 1)}>Suivant →</button>
+    <nav className="pager" aria-label={t('Pagination')}>
+      <button className="btn btn-ghost btn-sm" disabled={page <= 1} onClick={() => onChange(page - 1)}>{t('← Précédent')}</button>
+      <span className="muted small">{t('Page {page} / {last}', { page, last })}</span>
+      <button className="btn btn-ghost btn-sm" disabled={page >= last} onClick={() => onChange(page + 1)}>{t('Suivant →')}</button>
     </nav>
   )
 }
@@ -62,7 +63,7 @@ export function Modal({ title, onClose, children, footer }: { title: string; onC
         <header>
           <h2>{title}</h2>
           <span className="spacer" />
-          <button className="icon-btn" onClick={onClose} aria-label="Fermer">✕</button>
+          <button className="icon-btn" onClick={onClose} aria-label={t('Fermer')}>✕</button>
         </header>
         <div className="body">{children}</div>
         {footer && <footer>{footer}</footer>}

@@ -31,6 +31,10 @@ a.u-item:hover { text-decoration: underline; }
 .socials { display: inline-flex; gap: 6px; }
 .socials a { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; color: #fff; transition: background .2s, color .2s; }
 .socials a:hover { background: var(--amber); color: var(--deep); }
+.lang-switch { display: inline-flex; border: 1px solid rgb(255 255 255 / 45%); border-radius: 999px; overflow: hidden; flex: none; }
+.lang-switch button { min-width: 38px; min-height: 32px; padding: 0 9px; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; font-size: .84rem; cursor: pointer; }
+.lang-switch button:hover { background: rgb(255 255 255 / 16%); }
+.lang-switch button[aria-pressed='true'] { background: var(--amber); color: var(--deep); cursor: default; }
 .login-pill { display: inline-flex; align-items: center; gap: 8px; min-height: 34px; padding: 0 16px; border-radius: 999px; background: var(--cream); color: #17241c; text-decoration: none; font-weight: 700; font-size: .9rem; white-space: nowrap; }
 .login-pill:hover { background: var(--amber); }
 
@@ -71,7 +75,10 @@ a.u-item:hover { text-decoration: underline; }
 @media (max-width: 1300px) { .mast-item > a { padding: 9px 11px; } }
 @media (max-width: 719px) {
   .u-long, .utility .socials { display: none; }
-  .utility .container { gap: 12px; }
+  .utility .container { gap: 8px; }
+  .utility .u-item { line-height: 1.2; }
+  .lang-switch button { min-width: 34px; padding: 0 7px; }
+  .login-pill { padding: 0 12px; }
   .u-sep { padding-left: 12px; }
   .masthead > .container { min-height: 70px; gap: 8px; }
   .mast-brand { gap: 10px; min-width: 0; }
@@ -80,6 +87,7 @@ a.u-item:hover { text-decoration: underline; }
   .mast-brand small { font-size: .7rem; }
   .mast-curve { height: 20px; }
 }
+@media (max-width: 359px) { .login-pill svg, .utility .u-item svg { display: none; } .login-pill { padding: 0 10px; } }
 
 /* ---------- Bannière 3D ---------- */
 .banner { --mx: 0; --my: 0; position: relative; isolation: isolate; overflow: hidden; background: var(--deep); color: #fff; perspective: 1200px; }

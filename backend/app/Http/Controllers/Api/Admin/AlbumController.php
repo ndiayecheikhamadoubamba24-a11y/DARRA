@@ -75,10 +75,10 @@ class AlbumController extends Controller
 
     public function updatePhoto(Request $request, Photo $photo)
     {
-        $photo->update($request->validate([
+        $photo->update($request->validate(Photo::spanishRules([
             'caption' => ['nullable', 'string', 'max:255'],
             'position' => ['sometimes', 'integer', 'min:0'],
-        ]));
+        ])));
 
         return $photo;
     }
@@ -93,12 +93,12 @@ class AlbumController extends Controller
 
     private function validated(Request $request, bool $partial = false): array
     {
-        return $request->validate([
+        return $request->validate(Album::spanishRules([
             'title' => [$partial ? 'sometimes' : 'required', 'string', 'max:200'],
             'description' => ['nullable', 'string', 'max:2000'],
             'event_date' => ['nullable', 'date'],
             'published_at' => ['nullable', 'date'],
-        ]);
+        ]));
     }
 
     private function uniqueSlug(string $title, ?int $ignoreId = null): string

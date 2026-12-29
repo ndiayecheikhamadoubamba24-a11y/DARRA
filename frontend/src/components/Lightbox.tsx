@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import type { Photo } from '../lib/types'
+import { t } from '../lib/i18n'
 
 export default function Lightbox({ photos, index, onChange, onClose }: { photos: Photo[]; index: number; onChange: (i: number) => void; onClose: () => void }) {
   const p = photos[index]
@@ -19,11 +20,11 @@ export default function Lightbox({ photos, index, onChange, onClose }: { photos:
         <img src={p.url} alt={p.caption ?? ''} />
         <figcaption className="lb-cap">{p.caption} <span className="small" style={{ opacity: .7 }}>({index + 1}/{photos.length})</span></figcaption>
       </figure>
-      <button className="lb-btn lb-close" onClick={onClose} aria-label="Fermer">✕</button>
+      <button className="lb-btn lb-close" onClick={onClose} aria-label={t('Fermer')}>✕</button>
       {photos.length > 1 && (
         <>
-          <button className="lb-btn lb-prev" onClick={() => onChange((index - 1 + photos.length) % photos.length)} aria-label="Précédente">‹</button>
-          <button className="lb-btn lb-next" onClick={() => onChange((index + 1) % photos.length)} aria-label="Suivante">›</button>
+          <button className="lb-btn lb-prev" onClick={() => onChange((index - 1 + photos.length) % photos.length)} aria-label={t('Précédente')}>‹</button>
+          <button className="lb-btn lb-next" onClick={() => onChange((index + 1) % photos.length)} aria-label={t('Suivante')}>›</button>
         </>
       )}
     </div>

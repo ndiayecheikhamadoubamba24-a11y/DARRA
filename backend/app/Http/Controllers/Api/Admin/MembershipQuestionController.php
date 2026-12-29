@@ -27,7 +27,7 @@ class MembershipQuestionController extends Controller
     public function update(Request $request, MembershipQuestion $membershipQuestion)
     {
         $membershipQuestion->update($this->validated($request, partial: true));
-        if ($membershipQuestion->wasChanged(['question', 'options', 'multiple', 'required', 'visible'])) {
+        if ($membershipQuestion->wasChanged(['question', 'options', 'multiple', 'required', 'visible', 'es'])) {
             AuditLog::record('modification', $membershipQuestion, ['question' => $membershipQuestion->question]);
         }
 
@@ -55,11 +55,16 @@ class MembershipQuestionController extends Controller
             'required' => ['sometimes', 'boolean'],
             'visible' => ['sometimes', 'boolean'],
             'position' => ['sometimes', 'integer', 'min:0'],
+            'es' => ['sometimes', 'nullable', 'array:question,options'],
+            'es.question' => ['nullable', 'string', 'max:200'],
+            'es.options' => ['nullable', 'array', 'max:12'],
+            'es.options.*' => ['nullable', 'string', 'max:120', 'distinct:ignore_case'],
         ], [
             'options.min' => 'Proposez au moins 2 réponses.',
             'options.required' => 'Proposez au moins 2 réponses.',
             'options.max' => 'Proposez 12 réponses au maximum.',
             'options.*.distinct' => 'Deux réponses sont identiques.',
+            'es.options.*.distinct' => 'Deux réponses en espagnol sont identiques.',
             'options.*.max' => 'Une réponse est trop longue (120 caractères au maximum).',
         ]);
     }

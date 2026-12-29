@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import type { Highlight } from '../lib/types'
 import { ActivityArt } from './ActivityCard'
+import { t } from '../lib/i18n'
 
 /** Lien interne (/contact) ou externe (https://…). */
 function SmartLink({ to, children }: { to: string; children: React.ReactNode }) {
@@ -35,7 +36,7 @@ export default function Showcase({ items }: { items: Highlight[] }) {
                 <h2>{h.title}</h2>
                 <span className="feature-rule" aria-hidden="true" />
                 {h.body?.split(/\n{2,}/).map((para, k) => <p key={k} className="pre">{para}</p>)}
-                {h.link_url && <SmartLink to={h.link_url}>{h.link_label || 'En savoir plus'} <span aria-hidden="true">→</span></SmartLink>}
+                {h.link_url && <SmartLink to={h.link_url}>{h.link_label || t('En savoir plus')} <span aria-hidden="true">→</span></SmartLink>}
               </div>
             </div>
           </section>

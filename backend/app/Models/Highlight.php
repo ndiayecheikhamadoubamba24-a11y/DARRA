@@ -2,10 +2,15 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasSpanish;
 use Illuminate\Database\Eloquent\Model;
 
 class Highlight extends Model
 {
+    use HasSpanish;
+
+    public const SPANISH = ['eyebrow', 'title', 'body', 'link_label'];
+
     public const PLACEMENTS = ['section', 'activity'];
 
     /** Dessins 3D proposés quand une activité n'a pas de photo. */

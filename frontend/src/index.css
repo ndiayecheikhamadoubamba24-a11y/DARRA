@@ -437,3 +437,15 @@ label.btn { cursor: pointer; }
 .qcm-options label:has(input:checked) { border-color: var(--green-700); background: var(--green-50); font-weight: 600; }
 .qcm-options label:has(input:focus-visible) { outline: 3px solid var(--gold-500); outline-offset: 2px; }
 .qcm-options input { width: 20px; height: 20px; flex: none; accent-color: var(--green-700); }
+
+/* Choix de la langue sur les pages de connexion (hors de l'en-tête du site) */
+.login-card { position: relative; }
+.lang-switch.on-card { position: absolute; top: 14px; right: 14px; display: inline-flex; border: 1px solid var(--green-700); border-radius: 999px; overflow: hidden; }
+.lang-switch.on-card button { min-width: 38px; min-height: 32px; padding: 0 9px; border: 0; background: none; color: var(--green-700); font: inherit; font-weight: 700; font-size: .84rem; cursor: pointer; }
+.lang-switch.on-card button[aria-pressed='true'] { background: var(--green-700); color: #fff; cursor: default; }
+
+/* Textes espagnols dans l'administration */
+.es-fields { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+.es-fields summary { cursor: pointer; font-weight: 700; }
+.es-fields[open] summary { margin-bottom: 12px; }
+.es-inline { margin-top: 10px; padding-left: 12px; border-left: 3px solid var(--gold-500); }

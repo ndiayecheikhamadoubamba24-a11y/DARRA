@@ -7,6 +7,7 @@ import { fmtDate, fmtTime } from '../../lib/format'
 import type { Photo, Post } from '../../lib/types'
 import { useApi, useDocumentTitle } from '../../lib/useApi'
 import NotFound from './NotFound'
+import { t } from '../../lib/i18n'
 
 export default function PostPage() {
   const { slug } = useParams()
@@ -22,10 +23,10 @@ export default function PostPage() {
     <>
       <div className="page-hero">
         <div className="container">
-          <div className="eyebrow" style={{ color: 'var(--gold-500)' }}>{post.type === 'activite' ? 'Activité' : 'Actualité'}</div>
+          <div className="eyebrow" style={{ color: 'var(--gold-500)' }}>{post.type === 'activite' ? t('Activité') : t('Actualité')}</div>
           <h1>{post.title}</h1>
           <p>
-            {post.event_date ? `${fmtDate(post.event_date)} à ${fmtTime(post.event_date)}` : `Publié le ${fmtDate(post.published_at)}`}
+            {post.event_date ? t('{date} à {time}', { date: fmtDate(post.event_date), time: fmtTime(post.event_date) }) : t('Publié le {date}', { date: fmtDate(post.published_at) })}
             {post.location && ` · ${post.location}`}
           </p>
         </div>
@@ -39,10 +40,10 @@ export default function PostPage() {
           </article>
           {photos.length > 0 && (
             <div className="post-media">
-              <h2>Photos</h2>
+              <h2>{t('Photos')}</h2>
               <div className="gallery">
                 {photos.map((p, i) => (
-                  <button key={p.id} onClick={() => setOpen(i)} aria-label={p.caption || `Photo ${i + 1}`}>
+                  <button key={p.id} onClick={() => setOpen(i)} aria-label={p.caption || t('Photo {n}', { n: i + 1 })}>
                     <img src={p.url} alt={p.caption ?? ''} loading="lazy" />
                   </button>
                 ))}
@@ -51,12 +52,12 @@ export default function PostPage() {
           )}
           {videos.length > 0 && (
             <div className="post-media">
-              <h2>{videos.length > 1 ? 'Vidéos' : 'Vidéo'}</h2>
+              <h2>{videos.length > 1 ? t('Vidéos') : t('Vidéo')}</h2>
               <div className="grid-2">{videos.map((v) => <VideoCard key={v.id} video={v} />)}</div>
             </div>
           )}
           <div className="post-media">
-            <Link to={post.type === 'activite' ? '/activites' : '/activites?type=actualite'} className="btn btn-ghost">← {post.type === 'activite' ? 'Toutes les activités' : 'Toutes les publications'}</Link>
+            <Link to={post.type === 'activite' ? '/activites' : '/activites?type=actualite'} className="btn btn-ghost">← {post.type === 'activite' ? t('Toutes les activités') : t('Toutes les publications')}</Link>
           </div>
         </div>
       </section>

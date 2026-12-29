@@ -63,7 +63,7 @@ class HighlightController extends Controller
     private function validated(Request $request, bool $partial = false): array
     {
         $req = $partial ? 'sometimes' : 'required';
-        $data = $request->validate([
+        $data = $request->validate(Highlight::spanishRules([
             'placement' => ['sometimes', Rule::in(Highlight::PLACEMENTS)],
             'icon' => ['nullable', Rule::in(Highlight::ICONS)],
             'eyebrow' => ['nullable', 'string', 'max:80'],
@@ -74,7 +74,7 @@ class HighlightController extends Controller
             'position' => ['sometimes', 'integer', 'min:0'],
             'visible' => ['sometimes', 'boolean'],
             'image' => ['nullable', 'image', 'max:8192'],
-        ]);
+        ]));
         unset($data['image']);
 
         return $data;

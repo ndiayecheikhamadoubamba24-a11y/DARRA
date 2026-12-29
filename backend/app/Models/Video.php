@@ -2,11 +2,16 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasSpanish;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 class Video extends Model
 {
+    use HasSpanish;
+
+    public const SPANISH = ['title', 'description'];
+
     protected $fillable = ['post_id', 'title', 'description', 'youtube_id', 'file_path', 'published_at'];
 
     protected $appends = ['file_url'];

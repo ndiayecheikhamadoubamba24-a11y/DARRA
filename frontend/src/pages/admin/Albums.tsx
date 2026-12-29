@@ -1,6 +1,7 @@
 import { Logo } from '../../lib/settings'
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import SpanishFields, { type Spanish } from '../../components/SpanishFields'
 import { Empty, ErrorBox, Field, fieldError, Modal, Spinner, useToast } from '../../components/ui'
 import { api } from '../../lib/api'
 import { fmtDate } from '../../lib/format'
@@ -14,11 +15,12 @@ function AlbumModal({ album, onClose, onSaved }: { album?: Album; onClose: () =>
     event_date: album?.event_date ?? '',
     published: album ? !!album.published_at : true,
   })
+  const [es, setEs] = useState<Spanish>(album?.es ?? {})
   const [error, setError] = useState<unknown>(null)
   const submit = async (e: FormEvent) => {
     e.preventDefault()
     const body = {
-      title: form.title, description: form.description, event_date: form.event_date || null,
+      title: form.title, description: form.description, es, event_date: form.event_date || null,
       published_at: form.published ? (album?.published_at ?? new Date().toISOString()) : null,
     }
     try {
@@ -41,6 +43,7 @@ function AlbumModal({ album, onClose, onSaved }: { album?: Album; onClose: () =>
         <Field label="Description" hint="facultative">
           <textarea className="input" rows={3} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
         </Field>
+        <SpanishFields value={es} onChange={setEs} error={error} fields={[{ key: 'title', label: 'Titre', max: 200 }, { key: 'description', label: 'Description', rows: 3, max: 2000 }]} />
         <label className="checkbox"><input type="checkbox" checked={form.published} onChange={(e) => setForm({ ...form, published: e.target.checked })} /> Visible sur le site</label>
       </form>
     </Modal>
@@ -111,7 +114,9 @@ export function AlbumEdit() {
   const caption = async (p: Photo) => {
     const c = prompt('Légende de la photo', p.caption ?? '')
     if (c === null) return
-    await api.put(`/admin/photos/${p.id}`, { caption: c })
+    const spanish = c ? prompt('La même légende en espagnol (facultatif)', c === p.caption ? p.es?.caption ?? '' : '') : ''
+    if (spanish === null) return
+    await api.put(`/admin/photos/${p.id}`, { caption: c, es: { caption: spanish } })
     reload()
   }
 

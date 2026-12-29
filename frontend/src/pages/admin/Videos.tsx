@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import SpanishFields, { appendSpanish, type Spanish } from '../../components/SpanishFields'
 import { Empty, ErrorBox, Field, fieldError, Modal, Spinner, useToast } from '../../components/ui'
 import VideoCard from '../../components/VideoCard'
 import { api } from '../../lib/api'
@@ -8,6 +9,7 @@ import { useApi, useDocumentTitle } from '../../lib/useApi'
 function VideoModal({ onClose, onSaved }: { onClose: () => void; onSaved: () => void }) {
   const [mode, setMode] = useState<'youtube' | 'file'>('youtube')
   const [form, setForm] = useState({ title: '', description: '', youtube_url: '', published: true })
+  const [es, setEs] = useState<Spanish>({})
   const [file, setFile] = useState<File | null>(null)
   const [error, setError] = useState<unknown>(null)
   const [busy, setBusy] = useState(false)
@@ -17,6 +19,7 @@ function VideoModal({ onClose, onSaved }: { onClose: () => void; onSaved: () => 
     const fd = new FormData()
     fd.append('title', form.title)
     fd.append('description', form.description)
+    appendSpanish(fd, es)
     if (mode === 'youtube') fd.append('youtube_url', form.youtube_url)
     if (mode === 'file' && file) fd.append('file', file)
     if (form.published) fd.append('published_at', new Date().toISOString())
@@ -52,6 +55,7 @@ function VideoModal({ onClose, onSaved }: { onClose: () => void; onSaved: () => 
         <Field label="Description" hint="facultative">
           <textarea className="input" rows={3} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
         </Field>
+        <SpanishFields value={es} onChange={setEs} error={error} fields={[{ key: 'title', label: 'Titre', max: 200 }, { key: 'description', label: 'Description', rows: 3, max: 2000 }]} />
         <label className="checkbox"><input type="checkbox" checked={form.published} onChange={(e) => setForm({ ...form, published: e.target.checked })} /> Visible sur le site</label>
       </form>
     </Modal>

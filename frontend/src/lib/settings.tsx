@@ -1,6 +1,8 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { useLocation } from 'react-router-dom'
 import { api } from './api'
 import { setCurrency } from './format'
+import { isFrenchOnly } from './i18n'
 import type { Settings } from './types'
 
 const Ctx = createContext<{ settings: Settings; reload: () => void }>({ settings: {}, reload: () => undefined })
@@ -16,7 +18,9 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
       })
       .catch(() => undefined)
   }
-  useEffect(load, [])
+  // En passant du site en espagnol à l'administration (en français), on relit les textes.
+  const language = isFrenchOnly(useLocation().pathname)
+  useEffect(load, [language])
   return <Ctx.Provider value={{ settings, reload: load }}>{children}</Ctx.Provider>
 }
 

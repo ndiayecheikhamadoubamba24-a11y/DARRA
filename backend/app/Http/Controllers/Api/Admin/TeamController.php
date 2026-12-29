@@ -53,14 +53,14 @@ class TeamController extends Controller
     private function validated(Request $request, bool $partial = false): array
     {
         $req = $partial ? 'sometimes' : 'required';
-        $data = $request->validate([
+        $data = $request->validate(TeamMember::spanishRules([
             'name' => [$req, 'string', 'max:120'],
             'role_title' => [$req, 'string', 'max:120'],
             'bio' => ['nullable', 'string', 'max:2000'],
             'position' => ['sometimes', 'integer', 'min:0'],
             'visible' => ['sometimes', 'boolean'],
             'photo' => ['nullable', 'image', 'max:6144'],
-        ]);
+        ]));
         unset($data['photo']);
 
         return $data;

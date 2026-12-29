@@ -15,7 +15,9 @@ class MembershipController extends Controller
     /** Questions à choix du formulaire. */
     public function questions()
     {
-        return MembershipQuestion::shown()->map->only(['id', 'question', 'options', 'multiple', 'required']);
+        return MembershipQuestion::shown()->map(fn ($q) => [
+            'options' => $q->localizedOptions(),
+        ] + collect($q->toArray())->only(['id', 'question', 'multiple', 'required'])->all());
     }
 
     /**
@@ -71,6 +73,9 @@ class MembershipController extends Controller
         $result = [];
         foreach (MembershipQuestion::shown() as $q) {
             $choices = array_values(array_unique(array_filter((array) ($given[$q->id] ?? []), 'is_string')));
+            // Formulaire en espagnol : les responsables lisent toujours les réponses en français.
+            $french = array_combine($q->localizedOptions(), $q->options);
+            $choices = array_map(fn ($c) => $french[$c] ?? $c, $choices);
             if (array_diff($choices, $q->options) || (! $q->multiple && count($choices) > 1)) {
                 $errors["answers.{$q->id}"] = ['Choisissez une des réponses proposées.'];
             } elseif (! $choices && $q->required) {

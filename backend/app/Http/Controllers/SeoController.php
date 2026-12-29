@@ -21,9 +21,18 @@ class SeoController extends Controller
             $urls[] = [$this->site().'/photos/'.rawurlencode($album->slug), $album->updated_at];
         }
 
-        $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n".'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'."\n";
+        // Chaque page existe en français et en espagnol (?lang=es) ; Google sait ainsi laquelle montrer.
+        $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n"
+            .'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">'."\n";
         foreach ($urls as [$loc, $date]) {
-            $xml .= '<url><loc>'.e($loc).'</loc>'.($date ? '<lastmod>'.$date->toAtomString().'</lastmod>' : '')."</url>\n";
+            $versions = ['fr' => $loc, 'es' => $loc.'?lang=es'];
+            $links = '';
+            foreach ($versions + ['x-default' => $loc] as $lang => $url) {
+                $links .= '<xhtml:link rel="alternate" hreflang="'.$lang.'" href="'.e($url).'"/>';
+            }
+            foreach ($versions as $url) {
+                $xml .= '<url><loc>'.e($url).'</loc>'.($date ? '<lastmod>'.$date->toAtomString().'</lastmod>' : '').$links."</url>\n";
+            }
         }
 
         return response($xml.'</urlset>', 200, ['Content-Type' => 'application/xml; charset=UTF-8']);

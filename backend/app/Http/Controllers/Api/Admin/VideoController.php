@@ -50,13 +50,13 @@ class VideoController extends Controller
 
     private function validated(Request $request, bool $partial = false): array
     {
-        $data = $request->validate([
+        $data = $request->validate(Video::spanishRules([
             'title' => [$partial ? 'sometimes' : 'required', 'string', 'max:200'],
             'description' => ['nullable', 'string', 'max:2000'],
             'youtube_url' => ['nullable', 'string', 'max:255'],
             'published_at' => ['nullable', 'date'],
             'file' => ['nullable', 'file', 'mimetypes:video/mp4,video/webm,video/quicktime', 'max:204800'],
-        ]);
+        ]));
 
         if (array_key_exists('youtube_url', $data)) {
             $id = Video::parseYoutubeId($data['youtube_url']);

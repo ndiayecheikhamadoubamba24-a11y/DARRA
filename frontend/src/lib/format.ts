@@ -1,14 +1,21 @@
-const dateFmt = new Intl.DateTimeFormat('fr-FR', { day: '2-digit', month: 'long', year: 'numeric' })
-const shortFmt = new Intl.DateTimeFormat('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' })
-const timeFmt = new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit' })
-const monthFmt = new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric' })
-const monthShort = new Intl.DateTimeFormat('fr-FR', { month: 'short' })
+import { lang, t } from './i18n'
+
+/** Format de date dans la langue du site. */
+const both = (options: Intl.DateTimeFormatOptions) => {
+  const formats = { fr: new Intl.DateTimeFormat('fr-FR', options), es: new Intl.DateTimeFormat('es-ES', options) }
+  return { format: (d: Date) => formats[lang()].format(d) }
+}
+const dateFmt = both({ day: '2-digit', month: 'long', year: 'numeric' })
+const shortFmt = both({ day: '2-digit', month: '2-digit', year: 'numeric' })
+const timeFmt = both({ hour: '2-digit', minute: '2-digit' })
+const monthFmt = both({ month: 'long', year: 'numeric' })
+const monthShort = both({ month: 'short' })
 
 const parse = (d: string) => (/^\d{4}-\d{2}-\d{2}$/.test(d) ? new Date(d + 'T12:00:00') : new Date(d))
 
 export const fmtDate = (d?: string | null) => (d ? dateFmt.format(parse(d)) : '')
 export const fmtShort = (d?: string | null) => (d ? shortFmt.format(parse(d)) : '')
-export const fmtDateTime = (d?: string | null) => (d ? `${shortFmt.format(parse(d))} à ${timeFmt.format(parse(d))}` : '')
+export const fmtDateTime = (d?: string | null) => (d ? t('{date} à {time}', { date: shortFmt.format(parse(d)), time: timeFmt.format(parse(d)) }) : '')
 export const fmtTime = (d?: string | null) => (d ? timeFmt.format(parse(d)) : '')
 
 export const fmtPeriod = (p?: string | null) => {
@@ -16,7 +23,7 @@ export const fmtPeriod = (p?: string | null) => {
   const s = monthFmt.format(new Date(p + '-15T12:00:00'))
   return s.charAt(0).toUpperCase() + s.slice(1)
 }
-export const fmtMonthShort = (p: string) => monthShort.format(new Date(p + '-15T12:00:00')).replace('.', '')
+export const fmtMonthShort = (p: string | Date) => monthShort.format(typeof p === 'string' ? new Date(p + '-15T12:00:00') : p).replace('.', '')
 
 /** Devise du site (paramètre « currency »), mise à jour au chargement des paramètres. */
 let siteCurrency = '€'
@@ -30,7 +37,7 @@ export const fmtMoney = (n: number | string | null | undefined, currency = siteC
   const v = Number(n ?? 0)
   const noCents = /^(fcfa|xof|cfa)$/i.test(currency)
   const digits = noCents ? 0 : v % 1 ? 2 : 0
-  return `${v.toLocaleString('fr-FR', { minimumFractionDigits: digits, maximumFractionDigits: digits })} ${currency}`
+  return `${v.toLocaleString(lang() === 'es' ? 'es-ES' : 'fr-FR', { minimumFractionDigits: digits, maximumFractionDigits: digits })} ${currency}`
 }
 
 export const today = () => {
